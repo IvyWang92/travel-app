@@ -30,18 +30,85 @@
       stroke: #0f766e;
       stroke-width: 2.3;
     }
+    .drawer-nav-active {
+      background-color: #f0fdfa;
+      color: #0f766e;
+      font-weight: 700;
+      border-right: 3px solid #0f766e;
+    }
   </style>
 </head>
 <body class="pb-24 text-slate-800">
 
-  <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+  <!-- 左側抽屜遮罩 -->
+  <div id="drawerBackdrop" onclick="closeSideDrawer()" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs transition-opacity"></div>
+
+  <!-- Google Auth Platform 風格左側抽屜選單 -->
+  <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white shadow-2xl border-r border-slate-200 -translate-x-full transition-transform duration-200 flex flex-col justify-between">
+    <div>
+      <!-- 抽屜頂部 -->
+      <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-sm shrink-0">旅</div>
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-slate-900 truncate">旅伴小助手</p>
+            <p class="text-[11px] text-slate-500 truncate">旅遊專案與工具總覽</p>
+          </div>
+        </div>
+        <button onclick="closeSideDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
       </div>
+
+      <!-- 導覽項目列表 -->
+      <div class="py-2 space-y-0.5 text-xs">
+        <p class="px-4 pt-2 pb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">功能分頁</p>
+        <button onclick="selectDrawerTab('map')" id="drawer-nav-map" class="drawer-nav-active w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
+          <span>🗺️</span>
+          <span>行程地圖與專案</span>
+        </button>
+        <button onclick="selectDrawerTab('menu')" id="drawer-nav-menu" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
+          <span>🍽️</span>
+          <span>菜單翻譯與點餐卡</span>
+        </button>
+        <button onclick="selectDrawerTab('guide')" id="drawer-nav-guide" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
+          <span>🏛️</span>
+          <span>策展級深度導覽</span>
+        </button>
+        <button onclick="selectDrawerTab('fx')" id="drawer-nav-fx" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
+          <span>💱</span>
+          <span>8 幣別即期匯率</span>
+        </button>
+
+        <div class="my-2 border-t border-slate-100"></div>
+        <p class="px-4 pt-1 pb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">帳號與設定</p>
+        <button onclick="closeSideDrawer(); openSyncModal();" class="w-full px-4 py-3 flex items-center justify-between text-left text-slate-700 hover:bg-slate-50">
+          <span class="flex items-center gap-3"><span>☁️</span><span>Google 雲端同步</span></span>
+          <span id="drawerSyncStatus" class="text-[11px] font-bold text-teal-700">未連線</span>
+        </button>
+        <button onclick="closeSideDrawer(); openSettingsModal();" class="w-full px-4 py-3 flex items-center justify-between text-left text-slate-700 hover:bg-slate-50">
+          <span class="flex items-center gap-3"><span>🔑</span><span>Gemini API Key</span></span>
+          <span id="drawerApiStatus" class="text-[11px] font-bold text-slate-500">未設定</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 抽屜底部旅遊專案快速清單 -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-extrabold text-slate-600">我的旅遊專案</span>
+        <button onclick="closeSideDrawer(); openNewProjectModal();" class="text-[11px] font-bold text-teal-700 hover:underline">＋ 新增</button>
+      </div>
+      <div id="drawerProjectList" class="max-h-36 overflow-y-auto space-y-1"></div>
+    </div>
+  </aside>
+
+  <!-- 頂部導覽列（含 Google Auth Platform 風格 ☰ 選單鈕） -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <button onclick="openSideDrawer()" class="w-9 h-9 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0" aria-label="開啟主選單">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
       <div class="min-w-0">
         <h1 class="text-base font-bold leading-tight text-slate-900 truncate">旅伴小助手</h1>
         <p id="statusSubtitle" class="text-xs text-teal-700 font-medium truncate">● 離線快取已啟用</p>
@@ -59,7 +126,22 @@
     </div>
   </header>
 
-  <!-- 錯誤／狀態提示條 -->
+  <!-- 旅伴開啟分享連結提示條 -->
+  <div id="sharedBanner" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-teal-800 text-white text-xs leading-relaxed shadow-md">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <p class="font-semibold">🔗 旅伴分享行程：<span id="sharedProjectTitle" class="underline"></span></p>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="saveSharedProjectAsNew()" class="px-2.5 py-1 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold">
+          存成我的新專案
+        </button>
+        <button onclick="exitSharedPreview()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">
+          離開預覽
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 錯誤／一般提示條 -->
   <div id="alertBox" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-rose-600 text-white text-xs leading-relaxed shadow-md">
     <div class="flex justify-between items-start gap-2">
       <p id="alertText" class="font-medium break-words"></p>
@@ -70,8 +152,28 @@
   <!-- 主內容區 -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- 分頁 1：行程地圖（支援 AI 追加 + 覆蓋 + 單筆卡片微調） -->
+    <!-- 分頁 1：行程地圖（多趟專案 + AI 追加 + 覆蓋 + 單筆微調 + 分享連結） -->
     <section id="tab-map" class="space-y-4">
+
+      <!-- 旅遊專案切換與管理列 -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-700">🧳 目前旅遊專案</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openNewProjectModal()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">
+              ＋ 新專案
+            </button>
+            <button onclick="renameCurrentProject()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              改名
+            </button>
+            <button onclick="deleteCurrentProject()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50 text-rose-600 text-[11px] font-semibold">
+              刪除
+            </button>
+          </div>
+        </div>
+        <select id="projectSelect" onchange="switchProject(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+      </div>
+
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-900">匯入或追加行程標記地圖</h2>
@@ -89,14 +191,17 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 flex-wrap">
           <span id="itineraryCountText" class="text-[11px] text-slate-500 font-medium">目前共 0 個行程點</span>
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 flex-wrap">
+            <button onclick="copyShareItineraryLink()" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800" title="產生並複製分享給旅伴的連結">
+              🔗 分享連結
+            </button>
             <button onclick="exportItineraryJSON()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700" title="匯出行程 JSON">
-              匯出 JSON
+              匯出
             </button>
             <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer" title="匯入行程 JSON">
-              匯入 JSON
+              匯入
               <input type="file" accept=".json" class="hidden" onchange="importItineraryJSON(event)" />
             </label>
           </div>
@@ -118,6 +223,10 @@
     <!-- 分頁 2：菜單點餐 -->
     <section id="tab-menu" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 text-center">
+        <div class="flex items-center justify-center gap-1.5 text-xs text-teal-800 font-bold">
+          <span>專案菜單：</span>
+          <span id="menuProjectBadge" class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200"></span>
+        </div>
         <h2 class="text-sm font-bold text-slate-900">外文菜單即時翻譯 & 點餐卡</h2>
         <p class="text-xs text-slate-500">支援單張／多張相簿選照與拍照，新匯入會合併保留已點餐點</p>
 
@@ -311,6 +420,24 @@
     </button>
   </nav>
 
+  <!-- 新增旅遊專案彈窗 -->
+  <div id="newProjectModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🧳 新增旅遊專案</h3>
+        <button onclick="closeNewProjectModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-slate-700">專案名稱</label>
+        <input id="newProjectNameInput" type="text" placeholder="例如：2027 東京賞櫻、安達盧西亞自駕" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="createNewProject()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">建立並切換</button>
+        <button onclick="closeNewProjectModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">取消</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 單筆行程編輯彈窗（C. 單筆微調） -->
   <div id="editItineraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
@@ -376,7 +503,7 @@
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1">
         <p class="font-bold text-slate-800">同步狀態：<span id="syncAccountStatus" class="text-teal-700">尚未登入</span></p>
-        <p id="syncLastTimeText" class="text-[11px] text-slate-500">同步至 Google Drive 隱藏資料夾（appDataFolder），不會在雲端硬碟主畫面建立雜亂檔案。</p>
+        <p id="syncLastTimeText" class="text-[11px] text-slate-500">同步至 Google Drive 隱藏資料夾（appDataFolder），包含所有旅遊專案與菜單資料。</p>
       </div>
 
       <div class="grid grid-cols-1 gap-2">
@@ -397,7 +524,7 @@
       </div>
 
       <p class="text-[11px] text-slate-400 leading-relaxed">
-        * 同步項目包含：行程地圖資料、翻譯菜單與點餐數量、自選幣別偏好。Gemini API Key 仍僅存於各裝置本機。
+        * Gemini API Key 仍僅存於各裝置本機，不會上傳至雲端。
       </p>
     </div>
   </div>
@@ -472,12 +599,98 @@
     let googleTokenExpiry = 0;
     let tokenClient = null;
 
-    let itineraryData = JSON.parse(localStorage.getItem('travel_itinerary') || '[]');
-    let menuData = JSON.parse(localStorage.getItem('travel_menu') || '{"language":"西班牙文","greeting":"¡Hola! Nos gustaría pedir:","items":[]}');
+    // 多趟旅遊專案狀態（相容舊版單一 travel_itinerary / travel_menu）
+    let projectsStore = loadInitialProjectsStore();
+    let sharedPreviewProject = null; // 若從 #share=... 連結開啟，暫存唯讀預覽專案
+
+    function createDefaultMenu() {
+      return { language: '西班牙文', greeting: '¡Hola! Nos gustaría pedir:', items: [] };
+    }
+
+    function loadInitialProjectsStore() {
+      const saved = localStorage.getItem('travel_projects_store');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            return {
+              activeId: parsed.activeId || parsed.projects[0].id,
+              projects: parsed.projects
+            };
+          }
+        } catch (_) {}
+      }
+
+      // 向下相容舊版 localStorage 資料
+      const legacyItinerary = JSON.parse(localStorage.getItem('travel_itinerary') || '[]');
+      const legacyMenu = JSON.parse(localStorage.getItem('travel_menu') || 'null') || createDefaultMenu();
+      const firstId = 'proj_' + Date.now();
+      return {
+        activeId: firstId,
+        projects: [
+          {
+            id: firstId,
+            name: '我的旅遊專案 1',
+            itinerary: Array.isArray(legacyItinerary) ? legacyItinerary : [],
+            menu: legacyMenu
+          }
+        ]
+      };
+    }
+
+    function saveProjectsStore() {
+      localStorage.setItem('travel_projects_store', JSON.stringify(projectsStore));
+      const active = getActiveProject();
+      if (active && !sharedPreviewProject) {
+        localStorage.setItem('travel_itinerary', JSON.stringify(active.itinerary || []));
+        localStorage.setItem('travel_menu', JSON.stringify(active.menu || createDefaultMenu()));
+      }
+      renderProjectSelectors();
+    }
+
+    function getActiveProject() {
+      if (sharedPreviewProject) return sharedPreviewProject;
+      const found = projectsStore.projects.find(p => p.id === projectsStore.activeId);
+      return found || projectsStore.projects[0];
+    }
+
+    function getCurrentItinerary() {
+      return getActiveProject()?.itinerary || [];
+    }
+
+    function setCurrentItinerary(arr) {
+      if (sharedPreviewProject) {
+        sharedPreviewProject.itinerary = arr;
+        return;
+      }
+      const proj = getActiveProject();
+      if (proj) {
+        proj.itinerary = arr;
+        saveProjectsStore();
+      }
+    }
+
+    function getCurrentMenu() {
+      return getActiveProject()?.menu || createDefaultMenu();
+    }
+
+    function setCurrentMenu(menuObj) {
+      if (sharedPreviewProject) {
+        sharedPreviewProject.menu = menuObj;
+        return;
+      }
+      const proj = getActiveProject();
+      if (proj) {
+        proj.menu = menuObj;
+        saveProjectsStore();
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       updateApiKeyStatus();
       initMap();
+      checkUrlShareHash();
+      renderProjectSelectors();
       renderItinerary();
       renderMenu();
       initVoiceSelector();
@@ -485,11 +698,284 @@
       initGoogleTokenClient();
       updateGoogleSyncUI();
 
-      if (!localStorage.getItem('gemini_api_key')) {
+      if (!localStorage.getItem('gemini_api_key') && !sharedPreviewProject) {
         openSettingsModal();
       }
     });
 
+    // ================= Google Auth Platform 風格左側抽屜 =================
+    function openSideDrawer() {
+      renderProjectSelectors();
+      updateDrawerBadges();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('sideDrawer').classList.remove('-translate-x-full');
+    }
+
+    function closeSideDrawer() {
+      document.getElementById('sideDrawer').classList.add('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function selectDrawerTab(tab) {
+      switchTab(tab);
+      closeSideDrawer();
+    }
+
+    function updateDrawerBadges() {
+      const isAuthed = Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
+      const syncEl = document.getElementById('drawerSyncStatus');
+      const apiEl = document.getElementById('drawerApiStatus');
+      if (syncEl) syncEl.textContent = isAuthed ? '已連線' : '未連線';
+      if (apiEl) apiEl.textContent = getApiKey() ? '已設定' : '未設定';
+    }
+
+    // ================= 多趟旅遊專案管理 =================
+    function renderProjectSelectors() {
+      const selectEl = document.getElementById('projectSelect');
+      const drawerListEl = document.getElementById('drawerProjectList');
+      const menuBadgeEl = document.getElementById('menuProjectBadge');
+      const active = getActiveProject();
+
+      if (menuBadgeEl && active) {
+        menuBadgeEl.textContent = active.name;
+      }
+
+      if (selectEl) {
+        if (sharedPreviewProject) {
+          selectEl.innerHTML = `<option value="__SHARED__">🔗 [分享預覽] ${sharedPreviewProject.name}</option>`;
+          selectEl.value = '__SHARED__';
+          selectEl.disabled = true;
+        } else {
+          selectEl.disabled = false;
+          selectEl.innerHTML = projectsStore.projects.map(p =>
+            `<option value="${p.id}">${p.name}（${(p.itinerary || []).length} 點）</option>`
+          ).join('');
+          if (active) selectEl.value = active.id;
+        }
+      }
+
+      if (drawerListEl) {
+        drawerListEl.innerHTML = projectsStore.projects.map(p => {
+          const isCurrent = !sharedPreviewProject && active && p.id === active.id;
+          return `
+            <button onclick="switchProject('${p.id}'); closeSideDrawer();" class="w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between ${isCurrent ? 'bg-teal-100 text-teal-900 font-bold' : 'hover:bg-slate-200/60 text-slate-700'}">
+              <span class="truncate">${p.name}</span>
+              <span class="text-[10px] text-slate-500 ml-2 shrink-0">${(p.itinerary || []).length}點</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function switchProject(projectId) {
+      if (projectId === '__SHARED__') return;
+      if (sharedPreviewProject) {
+        sharedPreviewProject = null;
+        document.getElementById('sharedBanner').classList.add('hidden');
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      if (!projectsStore.projects.some(p => p.id === projectId)) return;
+      projectsStore.activeId = projectId;
+      selectedDay = 'ALL';
+      saveProjectsStore();
+      renderItinerary();
+      renderMenu();
+    }
+
+    function openNewProjectModal() {
+      document.getElementById('newProjectNameInput').value = '';
+      document.getElementById('newProjectModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newProjectNameInput').focus(), 50);
+    }
+
+    function closeNewProjectModal() {
+      document.getElementById('newProjectModal').classList.add('hidden');
+    }
+
+    function createNewProject() {
+      const input = document.getElementById('newProjectNameInput');
+      const name = input.value.trim() || `旅遊專案 ${projectsStore.projects.length + 1}`;
+      if (sharedPreviewProject) {
+        sharedPreviewProject = null;
+        document.getElementById('sharedBanner').classList.add('hidden');
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      const newProj = {
+        id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        itinerary: [],
+        menu: createDefaultMenu()
+      };
+      projectsStore.projects.push(newProj);
+      projectsStore.activeId = newProj.id;
+      selectedDay = 'ALL';
+      saveProjectsStore();
+      closeNewProjectModal();
+      renderItinerary();
+      renderMenu();
+    }
+
+    function renameCurrentProject() {
+      if (sharedPreviewProject) {
+        showAlert('分享預覽模式下無法直接改名，請先按「存成我的新專案」');
+        return;
+      }
+      const proj = getActiveProject();
+      if (!proj) return;
+      const nextName = window.prompt('請輸入新的旅遊專案名稱：', proj.name);
+      if (nextName && nextName.trim()) {
+        proj.name = nextName.trim();
+        saveProjectsStore();
+      }
+    }
+
+    function deleteCurrentProject() {
+      if (sharedPreviewProject) {
+        exitSharedPreview();
+        return;
+      }
+      if (projectsStore.projects.length <= 1) {
+        showAlert('至少需要保留一個旅遊專案');
+        return;
+      }
+      const proj = getActiveProject();
+      if (!proj) return;
+      const ok = window.confirm(`確定要刪除專案「${proj.name}」及其行程與菜單嗎？`);
+      if (!ok) return;
+
+      projectsStore.projects = projectsStore.projects.filter(p => p.id !== proj.id);
+      projectsStore.activeId = projectsStore.projects[0].id;
+      selectedDay = 'ALL';
+      saveProjectsStore();
+      renderItinerary();
+      renderMenu();
+    }
+
+    // ================= 方案 1：一鍵產生分享網址（URL Hash 壓縮編碼） =================
+    function encodeSharePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      // 轉為 URL-safe Base64
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(encoded) {
+      let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) base64 += '=';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function copyShareItineraryLink() {
+      const items = getCurrentItinerary();
+      const proj = getActiveProject();
+      if (!items.length) {
+        showAlert('目前這個專案還沒有行程可以分享');
+        return;
+      }
+
+      const payload = {
+        name: proj?.name || '分享的旅遊行程',
+        itinerary: items
+      };
+      const encoded = encodeSharePayload(payload);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}#share=${encoded}`;
+
+      if (shareUrl.length > 16000) {
+        showAlert('行程內容較長，分享連結可能過長，建議改用「匯出」JSON 檔傳給旅伴');
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showInfoToast(`已複製「${payload.name}」的分享連結，直接貼給旅伴即可開啟地圖！`);
+        }).catch(() => {
+          window.prompt('請複製以下分享連結傳給旅伴：', shareUrl);
+        });
+      } else {
+        window.prompt('請複製以下分享連結傳給旅伴：', shareUrl);
+      }
+    }
+
+    function showInfoToast(msg) {
+      const box = document.getElementById('alertBox');
+      const text = document.getElementById('alertText');
+      box.classList.remove('bg-rose-600');
+      box.classList.add('bg-teal-800');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => {
+        hideAlert();
+        box.classList.remove('bg-teal-800');
+        box.classList.add('bg-rose-600');
+      }, 4500);
+    }
+
+    function checkUrlShareHash() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#share=')) return;
+      const encoded = hash.slice('#share='.length);
+      if (!encoded) return;
+
+      try {
+        const decoded = decodeSharePayload(encoded);
+        if (!Array.isArray(decoded.itinerary)) return;
+
+        sharedPreviewProject = {
+          id: 'shared_preview',
+          name: decoded.name || '旅伴分享行程',
+          itinerary: decoded.itinerary,
+          menu: createDefaultMenu()
+        };
+        selectedDay = 'ALL';
+        document.getElementById('sharedProjectTitle').textContent = sharedPreviewProject.name;
+        document.getElementById('sharedBanner').classList.remove('hidden');
+        switchTab('map');
+      } catch (err) {
+        showAlert('分享連結格式無效或已損毀');
+      }
+    }
+
+    function saveSharedProjectAsNew() {
+      if (!sharedPreviewProject) return;
+      const newProj = {
+        id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: `${sharedPreviewProject.name}（旅伴分享）`,
+        itinerary: JSON.parse(JSON.stringify(sharedPreviewProject.itinerary || [])),
+        menu: createDefaultMenu()
+      };
+      projectsStore.projects.push(newProj);
+      projectsStore.activeId = newProj.id;
+      sharedPreviewProject = null;
+      document.getElementById('sharedBanner').classList.add('hidden');
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      selectedDay = 'ALL';
+      saveProjectsStore();
+      renderItinerary();
+      renderMenu();
+      showInfoToast(`已將「${newProj.name}」存進你的專案清單！`);
+    }
+
+    function exitSharedPreview() {
+      sharedPreviewProject = null;
+      document.getElementById('sharedBanner').classList.add('hidden');
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      selectedDay = 'ALL';
+      renderProjectSelectors();
+      renderItinerary();
+      renderMenu();
+    }
+
+    // ================= 基礎 UI 與設定 =================
     function getApiKey() {
       return (localStorage.getItem('gemini_api_key') || '').trim();
     }
@@ -505,6 +991,7 @@
         badge.textContent = '設定 API';
         sub.textContent = '● 尚未設定 API Key（可先試用範例）';
       }
+      updateDrawerBadges();
     }
 
     function openSettingsModal() {
@@ -537,8 +1024,11 @@
     }
 
     function showAlert(msg) {
+      const box = document.getElementById('alertBox');
+      box.classList.remove('bg-teal-800');
+      box.classList.add('bg-rose-600');
       document.getElementById('alertText').textContent = msg;
-      document.getElementById('alertBox').classList.remove('hidden');
+      box.classList.remove('hidden');
     }
 
     function hideAlert() {
@@ -558,6 +1048,8 @@
       ['map', 'menu', 'guide', 'fx'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`nav-${t}`).classList.toggle('tab-active', t === tab);
+        const drawerBtn = document.getElementById(`drawer-nav-${t}`);
+        if (drawerBtn) drawerBtn.classList.toggle('drawer-nav-active', t === tab);
       });
       if (tab === 'map' && mapInstance) {
         setTimeout(() => mapInstance.invalidateSize(), 150);
@@ -565,7 +1057,7 @@
       updateOrderCardBar();
     }
 
-    // ================= Google Drive 跨裝置同步 =================
+    // ================= Google Drive 跨裝置同步（含所有旅遊專案） =================
     function initGoogleTokenClient() {
       const setup = () => {
         if (!window.google?.accounts?.oauth2) return false;
@@ -605,6 +1097,7 @@
       if (lastSync && document.getElementById('syncLastTimeText')) {
         document.getElementById('syncLastTimeText').textContent = `最近同步時間：${lastSync}`;
       }
+      updateDrawerBadges();
     }
 
     function ensureGoogleToken() {
@@ -644,11 +1137,13 @@
     }
 
     function buildSyncPayload() {
+      const active = getActiveProject();
       return {
-        version: 1,
+        version: 2,
         updatedAt: new Date().toISOString(),
-        itineraryData,
-        menuData,
+        projectsStore,
+        itineraryData: active?.itinerary || [],
+        menuData: active?.menu || createDefaultMenu(),
         fxFrom: localStorage.getItem('fx_from_curr') || 'EUR',
         fxTo: localStorage.getItem('fx_to_curr') || 'TWD'
       };
@@ -656,7 +1151,7 @@
 
     async function pushToGoogleDrive() {
       hideAlert();
-      showLoading('正在上傳資料至 Google Drive...');
+      showLoading('正在上傳所有旅遊專案至 Google Drive...');
       try {
         const token = await ensureGoogleToken();
         const fileId = await findDriveSyncFileId(token);
@@ -728,17 +1223,35 @@
         if (!res.ok) throw new Error(`下載雲端資料失敗 (${res.status})`);
 
         const cloud = await res.json();
-        if (Array.isArray(cloud.itineraryData)) {
-          itineraryData = cloud.itineraryData;
-          localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
-          selectedDay = 'ALL';
-          renderItinerary();
+        sharedPreviewProject = null;
+        document.getElementById('sharedBanner').classList.add('hidden');
+
+        if (cloud.projectsStore && Array.isArray(cloud.projectsStore.projects) && cloud.projectsStore.projects.length > 0) {
+          projectsStore = {
+            activeId: cloud.projectsStore.activeId || cloud.projectsStore.projects[0].id,
+            projects: cloud.projectsStore.projects
+          };
+          saveProjectsStore();
+        } else if (Array.isArray(cloud.itineraryData) || cloud.menuData) {
+          const id = 'proj_cloud_' + Date.now();
+          projectsStore = {
+            activeId: id,
+            projects: [
+              {
+                id,
+                name: '雲端同步行程',
+                itinerary: Array.isArray(cloud.itineraryData) ? cloud.itineraryData : [],
+                menu: cloud.menuData && Array.isArray(cloud.menuData.items) ? cloud.menuData : createDefaultMenu()
+              }
+            ]
+          };
+          saveProjectsStore();
         }
-        if (cloud.menuData && Array.isArray(cloud.menuData.items)) {
-          menuData = cloud.menuData;
-          localStorage.setItem('travel_menu', JSON.stringify(menuData));
-          renderMenu();
-        }
+
+        selectedDay = 'ALL';
+        renderItinerary();
+        renderMenu();
+
         if (cloud.fxFrom) localStorage.setItem('fx_from_curr', cloud.fxFrom);
         if (cloud.fxTo) localStorage.setItem('fx_to_curr', cloud.fxTo);
         if (cloud.fxFrom || cloud.fxTo) {
@@ -828,17 +1341,12 @@
       });
     }
 
-    // ================= 1. 行程地圖功能（A. 追加模式 + C. 單筆微調） =================
+    // ================= 1. 行程地圖功能（專案 + A 追加 + C 單筆微調） =================
     function initMap() {
       mapInstance = L.map('map').setView([41.3874, 2.1686], 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
       }).addTo(mapInstance);
-    }
-
-    function saveItineraryLocal() {
-      localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
-      renderItinerary();
     }
 
     async function parseItinerary(mode = 'append') {
@@ -849,8 +1357,9 @@
         return;
       }
 
-      if (mode === 'replace' && itineraryData.length > 0) {
-        const ok = window.confirm(`確定要用新內容「覆蓋全部」現有的 ${itineraryData.length} 個行程點嗎？（若只想加在後面請按取消並點「＋ AI 追加行程」）`);
+      const currentList = getCurrentItinerary();
+      if (mode === 'replace' && currentList.length > 0) {
+        const ok = window.confirm(`確定要用新內容「覆蓋全部」目前專案的 ${currentList.length} 個行程點嗎？（若只想加在後面請按取消並點「＋ AI 追加行程」）`);
         if (!ok) return;
       }
 
@@ -858,11 +1367,11 @@
       showLoading(mode === 'append' ? 'AI 正在解析要追加的新行程...' : 'AI 正在重新解析整份行程...');
 
       try {
-        // 提供現有城市／天數脈絡，讓追加單一景點時座標更精準且延續預設 Day
-        const lastItem = itineraryData[itineraryData.length - 1];
+        const projName = getActiveProject()?.name || '';
+        const lastItem = currentList[currentList.length - 1];
         const contextHint = lastItem
-          ? `\n補充參考：目前既有行程最後一點位於「${lastItem.name}」（座標約 ${lastItem.lat}, ${lastItem.lng}，天數為 ${lastItem.day || 'Day 1'}）；若新文字未寫明國家/城市或天數，請優先參考同一旅遊區域與天數推算。`
-          : '';
+          ? `\n補充參考：旅遊專案為「${projName}」，目前最後一點位於「${lastItem.name}」（座標約 ${lastItem.lat}, ${lastItem.lng}，天數為 ${lastItem.day || 'Day 1'}）；若新文字未寫明國家/城市或天數，請優先參考同一旅遊區域與天數推算。`
+          : `\n補充參考：旅遊專案名稱為「${projName}」。`;
 
         const prompt = `你是旅遊行程座標解析助手。請把以下旅遊行程轉換為純 JSON 陣列（不要任何 Markdown 標記或額外文字），每個物件格式如下：
 [{"day":"Day 1","time":"10:00","name":"地點名稱","category":"景點","note":"簡短備註","lat":41.4036,"lng":2.1744}]
@@ -875,19 +1384,18 @@
         }
 
         if (mode === 'append') {
-          itineraryData = [...itineraryData, ...parsed];
-          // 若目前篩選在特定某一天，自動切回全部或新加入那天讓使用者立刻看到
+          setCurrentItinerary([...currentList, ...parsed]);
           const newDay = parsed[0]?.day;
           if (selectedDay !== 'ALL' && newDay && selectedDay !== newDay) {
             selectedDay = newDay;
           }
         } else {
-          itineraryData = parsed;
+          setCurrentItinerary(parsed);
           selectedDay = 'ALL';
         }
 
         inputEl.value = '';
-        saveItineraryLocal();
+        renderItinerary();
       } catch (err) {
         showAlert(`行程解析失敗：${err.message}`);
       } finally {
@@ -897,24 +1405,26 @@
 
     function loadSampleItinerary() {
       hideAlert();
-      itineraryData = [
+      const sample = [
         { day: 'Day 1', time: '09:30', name: '聖家族教堂 Sagrada Família', category: '景點', note: '建議提前預約登塔門票', lat: 41.4036, lng: 2.1744 },
         { day: 'Day 1', time: '13:00', name: '博蓋利亞市場 Mercat de la Boqueria', category: '美食', note: '必吃現切伊比利火腿與海鮮杯', lat: 41.3817, lng: 2.1716 },
         { day: 'Day 1', time: '16:00', name: '巴塞隆納主教座堂', category: '景點', note: '哥德區漫步拍照', lat: 41.3840, lng: 2.1762 },
         { day: 'Day 2', time: '10:00', name: '奎爾公園 Park Güell', category: '景點', note: '高第馬賽克蜥蜴與俯瞰市景', lat: 41.4145, lng: 2.1527 },
         { day: 'Day 2', time: '14:30', name: '巴特略之家 Casa Batlló', category: '景點', note: '格拉西亞大道建築巡禮', lat: 41.3917, lng: 2.1649 }
       ];
+      setCurrentItinerary(sample);
       selectedDay = 'ALL';
-      saveItineraryLocal();
+      renderItinerary();
     }
 
     function renderItinerary() {
       const filterBar = document.getElementById('dayFilterBar');
       const listEl = document.getElementById('itineraryList');
       const countTextEl = document.getElementById('itineraryCountText');
+      const list = getCurrentItinerary();
 
       if (countTextEl) {
-        countTextEl.textContent = `目前共 ${itineraryData.length} 個行程點`;
+        countTextEl.textContent = `目前共 ${list.length} 個行程點`;
       }
 
       mapMarkers.forEach(m => mapInstance.removeLayer(m));
@@ -924,13 +1434,13 @@
         mapPolyline = null;
       }
 
-      if (!itineraryData.length) {
+      if (!list.length) {
         filterBar.innerHTML = '';
         listEl.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">尚未匯入行程，可輸入文字按「＋ AI 追加行程」或點選「載入範例行程」</p>';
         return;
       }
 
-      const days = ['ALL', ...new Set(itineraryData.map(item => item.day || 'Day 1'))];
+      const days = ['ALL', ...new Set(list.map(item => item.day || 'Day 1'))];
       if (!days.includes(selectedDay)) {
         selectedDay = 'ALL';
       }
@@ -941,8 +1451,7 @@
         return `<button onclick="filterDay('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-teal-700 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200'}">${label}</button>`;
       }).join('');
 
-      // 保留原始全域索引 realIdx，方便單筆編輯／刪除／移動順序
-      const indexedItems = itineraryData
+      const indexedItems = list
         .map((item, realIdx) => ({ item, realIdx }))
         .filter(({ item }) => selectedDay === 'ALL' || (item.day || 'Day 1') === selectedDay);
 
@@ -967,7 +1476,7 @@
       listEl.innerHTML = indexedItems.map(({ item, realIdx }, idx) => {
         const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + ' ' + (item.lat || '') + ',' + (item.lng || ''))}`;
         const isFirst = realIdx === 0;
-        const isLast = realIdx === itineraryData.length - 1;
+        const isLast = realIdx === list.length - 1;
         return `
           <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
@@ -1009,23 +1518,26 @@
     }
 
     function moveItineraryItem(realIdx, direction) {
+      const list = [...getCurrentItinerary()];
       const targetIdx = realIdx + direction;
-      if (targetIdx < 0 || targetIdx >= itineraryData.length) return;
-      const temp = itineraryData[realIdx];
-      itineraryData[realIdx] = itineraryData[targetIdx];
-      itineraryData[targetIdx] = temp;
-      saveItineraryLocal();
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[realIdx];
+      list[realIdx] = list[targetIdx];
+      list[targetIdx] = temp;
+      setCurrentItinerary(list);
+      renderItinerary();
     }
 
     function deleteItineraryItem(realIdx) {
-      const target = itineraryData[realIdx];
-      if (!target) return;
-      itineraryData.splice(realIdx, 1);
-      saveItineraryLocal();
+      const list = [...getCurrentItinerary()];
+      if (!list[realIdx]) return;
+      list.splice(realIdx, 1);
+      setCurrentItinerary(list);
+      renderItinerary();
     }
 
     function openEditItineraryModal(realIdx) {
-      const item = itineraryData[realIdx];
+      const item = getCurrentItinerary()[realIdx];
       if (!item) return;
       document.getElementById('editItemIndex').value = realIdx;
       document.getElementById('editItemDay').value = item.day || 'Day 1';
@@ -1044,24 +1556,26 @@
 
     function saveEditedItineraryItem() {
       const idx = parseInt(document.getElementById('editItemIndex').value, 10);
-      if (Number.isNaN(idx) || !itineraryData[idx]) return;
+      const list = [...getCurrentItinerary()];
+      if (Number.isNaN(idx) || !list[idx]) return;
 
       const latVal = parseFloat(document.getElementById('editItemLat').value);
       const lngVal = parseFloat(document.getElementById('editItemLng').value);
 
-      itineraryData[idx] = {
-        ...itineraryData[idx],
+      list[idx] = {
+        ...list[idx],
         day: document.getElementById('editItemDay').value.trim() || 'Day 1',
         time: document.getElementById('editItemTime').value.trim(),
-        name: document.getElementById('editItemName').value.trim() || itineraryData[idx].name,
+        name: document.getElementById('editItemName').value.trim() || list[idx].name,
         category: document.getElementById('editItemCategory').value.trim() || '景點',
         note: document.getElementById('editItemNote').value.trim(),
-        lat: Number.isNaN(latVal) ? itineraryData[idx].lat : latVal,
-        lng: Number.isNaN(lngVal) ? itineraryData[idx].lng : lngVal
+        lat: Number.isNaN(latVal) ? list[idx].lat : latVal,
+        lng: Number.isNaN(lngVal) ? list[idx].lng : lngVal
       };
 
       closeEditItineraryModal();
-      saveItineraryLocal();
+      setCurrentItinerary(list);
+      renderItinerary();
     }
 
     function filterDay(day) {
@@ -1070,15 +1584,18 @@
     }
 
     function exportItineraryJSON() {
-      if (!itineraryData.length) {
-        showAlert('目前沒有可匯出的行程資料');
+      const list = getCurrentItinerary();
+      const proj = getActiveProject();
+      if (!list.length) {
+        showAlert('目前專案沒有可匯出的行程資料');
         return;
       }
-      const blob = new Blob([JSON.stringify(itineraryData, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'travel-itinerary.json';
+      const safeName = (proj?.name || 'itinerary').replace(/[\\/:*?"<>|]/g, '_');
+      a.download = `${safeName}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1091,9 +1608,9 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!Array.isArray(data)) throw new Error('JSON 格式不正確');
-          itineraryData = data;
+          setCurrentItinerary(data);
           selectedDay = 'ALL';
-          saveItineraryLocal();
+          renderItinerary();
           hideAlert();
         } catch (err) {
           showAlert('匯入失敗：請確認選擇的是正確的行程 JSON 檔');
@@ -1103,7 +1620,7 @@
       event.target.value = '';
     }
 
-    // ================= 2. 菜單翻譯與點餐卡 =================
+    // ================= 2. 菜單翻譯與點餐卡（依目前旅遊專案儲存） =================
     function mergeMenuItems(existingItems, incomingItems) {
       const result = [...(existingItems || [])];
       (incomingItems || []).forEach(newItem => {
@@ -1169,12 +1686,12 @@
           throw new Error('無法辨識菜單內容，請重新拍攝清晰照片');
         }
 
-        menuData = {
-          language: parsed.language || menuData.language || '外文',
-          greeting: parsed.greeting || menuData.greeting || 'Hello! We would like to order:',
-          items: mergeMenuItems(menuData.items, parsed.items)
-        };
-        localStorage.setItem('travel_menu', JSON.stringify(menuData));
+        const currentMenu = getCurrentMenu();
+        setCurrentMenu({
+          language: parsed.language || currentMenu.language || '外文',
+          greeting: parsed.greeting || currentMenu.greeting || 'Hello! We would like to order:',
+          items: mergeMenuItems(currentMenu.items, parsed.items)
+        });
         renderMenu();
       } catch (err) {
         showAlert(`菜單翻譯失敗：${err.message}`);
@@ -1191,20 +1708,21 @@
         { category: '主餐', originalName: 'Paella de Marisco', zhName: '傳統西班牙海鮮燉飯', price: '€18.50', desc: '番紅花高湯慢燉米飯，鋪滿大蝦、淡菜與花枝' },
         { category: '甜點', originalName: 'Crema Catalana', zhName: '加泰隆尼亞焦糖烤布蕾', price: '€5.50', desc: '帶有肉桂與檸檬皮香氣的滑順蛋奶凍與脆焦糖表層' }
       ];
-      menuData = {
+      const currentMenu = getCurrentMenu();
+      setCurrentMenu({
         language: '西班牙文',
         greeting: '¡Hola! Nos gustaría pedir lo siguiente, por favor:',
-        items: mergeMenuItems(menuData.items, sampleItems)
-      };
-      localStorage.setItem('travel_menu', JSON.stringify(menuData));
+        items: mergeMenuItems(currentMenu.items, sampleItems)
+      });
       renderMenu();
     }
 
     function renderMenu() {
       const headerBar = document.getElementById('menuHeaderBar');
       const listEl = document.getElementById('menuList');
+      const currentMenu = getCurrentMenu();
 
-      if (!menuData.items || menuData.items.length === 0) {
+      if (!currentMenu.items || currentMenu.items.length === 0) {
         headerBar.classList.add('hidden');
         listEl.innerHTML = '';
         updateOrderCardBar();
@@ -1212,9 +1730,9 @@
       }
 
       headerBar.classList.remove('hidden');
-      document.getElementById('menuLangBadge').textContent = menuData.language || '外文';
+      document.getElementById('menuLangBadge').textContent = currentMenu.language || '外文';
 
-      listEl.innerHTML = menuData.items.map((item, idx) => {
+      listEl.innerHTML = currentMenu.items.map((item, idx) => {
         const count = item.count || 0;
         const selectedRing = count > 0 ? 'border-teal-600 bg-teal-50/30' : 'border-slate-200/80 bg-white';
         return `
@@ -1241,27 +1759,32 @@
     }
 
     function changeDishCount(idx, delta) {
-      const current = menuData.items[idx].count || 0;
-      menuData.items[idx].count = Math.max(0, current + delta);
-      localStorage.setItem('travel_menu', JSON.stringify(menuData));
+      const currentMenu = { ...getCurrentMenu(), items: [...(getCurrentMenu().items || [])] };
+      const current = currentMenu.items[idx].count || 0;
+      currentMenu.items[idx] = { ...currentMenu.items[idx], count: Math.max(0, current + delta) };
+      setCurrentMenu(currentMenu);
       renderMenu();
     }
 
     function resetMenuCounts() {
-      menuData.items.forEach(it => it.count = 0);
-      localStorage.setItem('travel_menu', JSON.stringify(menuData));
+      const currentMenu = {
+        ...getCurrentMenu(),
+        items: (getCurrentMenu().items || []).map(it => ({ ...it, count: 0 }))
+      };
+      setCurrentMenu(currentMenu);
       renderMenu();
     }
 
     function clearAllMenu() {
-      menuData.items = [];
-      localStorage.setItem('travel_menu', JSON.stringify(menuData));
+      const currentMenu = { ...getCurrentMenu(), items: [] };
+      setCurrentMenu(currentMenu);
       renderMenu();
     }
 
     function updateOrderCardBar() {
       const isMenuTab = !document.getElementById('tab-menu').classList.contains('hidden');
-      const total = (menuData.items || []).reduce((sum, it) => sum + (it.count || 0), 0);
+      const items = getCurrentMenu().items || [];
+      const total = items.reduce((sum, it) => sum + (it.count || 0), 0);
       const bar = document.getElementById('orderCardBar');
       if (isMenuTab && total > 0) {
         bar.classList.remove('hidden');
@@ -1272,9 +1795,10 @@
     }
 
     function openOrderCardModal() {
-      const selected = menuData.items.filter(it => (it.count || 0) > 0);
+      const currentMenu = getCurrentMenu();
+      const selected = (currentMenu.items || []).filter(it => (it.count || 0) > 0);
       if (!selected.length) return;
-      document.getElementById('orderGreeting').textContent = menuData.greeting || 'Hello! We would like to order:';
+      document.getElementById('orderGreeting').textContent = currentMenu.greeting || 'Hello! We would like to order:';
       document.getElementById('orderCardItems').innerHTML = selected.map(it => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div>
