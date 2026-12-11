@@ -208,28 +208,97 @@
       </div>
     </section>
 
+    <!-- 分頁 4：即期匯率換算 -->
+    <section id="tab-fx" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">即期匯率即時換算</h2>
+            <p id="fxUpdatedText" class="text-[11px] text-slate-500 mt-0.5">載入即期匯率中...</p>
+          </div>
+          <button onclick="fetchLatestRates(true)" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition">
+            🔄 更新匯率
+          </button>
+        </div>
+
+        <!-- 來源金額與貨幣 -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-600">持有／標價金額</label>
+          <div class="flex gap-2">
+            <input id="fxAmountInput" type="number" inputmode="decimal" value="100" min="0" step="any" oninput="calculateFx()" placeholder="輸入金額" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <select id="fxFromSelect" onchange="calculateFx()" class="w-36 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+          </div>
+        </div>
+
+        <!-- 快捷金額按鈕 -->
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="setFxQuickAmount(10)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10</button>
+          <button type="button" onclick="setFxQuickAmount(50)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">50</button>
+          <button type="button" onclick="setFxQuickAmount(100)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">100</button>
+          <button type="button" onclick="setFxQuickAmount(500)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">500</button>
+          <button type="button" onclick="setFxQuickAmount(1000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">1,000</button>
+          <button type="button" onclick="setFxQuickAmount(10000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10,000</button>
+        </div>
+
+        <!-- 雙向互換按鈕 -->
+        <div class="flex justify-center">
+          <button type="button" onclick="swapFxCurrencies()" class="px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-bold text-teal-800 flex items-center gap-1.5 shadow-2xs transition">
+            <span>⇅</span> 互換幣別
+          </button>
+        </div>
+
+        <!-- 目標貨幣 -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-600">換算為指定貨幣</label>
+          <select id="fxToSelect" onchange="calculateFx()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+        </div>
+
+        <!-- 換算結果大卡片 -->
+        <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5">
+          <p id="fxRateInfo" class="text-xs text-teal-400 font-semibold">1 EUR ≈ 34.85 TWD</p>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="fxResultValue" class="text-3xl font-black tracking-tight text-white">0.00</span>
+            <span id="fxResultCode" class="text-sm font-extrabold text-teal-400">TWD</span>
+          </div>
+          <p id="fxInverseInfo" class="text-[11px] text-slate-400">1 TWD ≈ 0.0287 EUR</p>
+        </div>
+      </div>
+
+      <!-- 8 種常用貨幣一覽表（以目前輸入金額同步換算） -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <h3 class="text-xs font-extrabold text-slate-700">8 種指定貨幣同步對照</h3>
+        <div id="fxAllRatesGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- 底部固定導覽列 -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-6 py-2 flex justify-around items-center">
-    <button onclick="switchTab('map')" id="nav-map" class="tab-active flex flex-col items-center gap-1 text-xs text-slate-500">
+  <!-- 底部固定導覽列（4 分頁） -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 flex justify-around items-center">
+    <button onclick="switchTab('map')" id="nav-map" class="tab-active flex flex-col items-center gap-1 text-[11px] text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
       </svg>
       <span>行程地圖</span>
     </button>
-    <button onclick="switchTab('menu')" id="nav-menu" class="flex flex-col items-center gap-1 text-xs text-slate-500">
+    <button onclick="switchTab('menu')" id="nav-menu" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
       </svg>
       <span>菜單點餐</span>
     </button>
-    <button onclick="switchTab('guide')" id="nav-guide" class="flex flex-col items-center gap-1 text-xs text-slate-500">
+    <button onclick="switchTab('guide')" id="nav-guide" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
       <span>深度導覽</span>
+    </button>
+    <button onclick="switchTab('fx')" id="nav-fx" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>匯率換算</span>
     </button>
   </nav>
 
@@ -305,6 +374,7 @@
       renderItinerary();
       renderMenu();
       initVoiceSelector();
+      initFxConverter();
 
       if (!localStorage.getItem('gemini_api_key')) {
         openSettingsModal();
@@ -367,7 +437,7 @@
     }
 
     function switchTab(tab) {
-      ['map', 'menu', 'guide'].forEach(t => {
+      ['map', 'menu', 'guide', 'fx'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`nav-${t}`).classList.toggle('tab-active', t === tab);
       });
@@ -798,7 +868,6 @@
         const voices = window.speechSynthesis.getVoices();
         if (!voices.length) return;
 
-        // 優先將繁體中文 / 中文語音排在最前面，其餘語言列於後方
         const zhVoices = voices.filter(v => /zh|cmn|yue/i.test(v.lang));
         const otherVoices = voices.filter(v => !/zh|cmn|yue/i.test(v.lang));
         availableVoices = [...zhVoices, ...otherVoices];
@@ -945,6 +1014,158 @@
     function speakGuideText() {
       if (!currentGuideSpeechText) return;
       speakTextWithPref(currentGuideSpeechText);
+    }
+
+    // ================= 4. 即期匯率換算（8 種指定貨幣） =================
+    const SUPPORTED_CURRENCIES = [
+      { code: 'TWD', name: '台幣', flag: '🇹🇼', decimals: 0 },
+      { code: 'JPY', name: '日幣', flag: '🇯🇵', decimals: 0 },
+      { code: 'USD', name: '美金', flag: '🇺🇸', decimals: 2 },
+      { code: 'EUR', name: '歐元', flag: '🇪🇺', decimals: 2 },
+      { code: 'THB', name: '泰銖', flag: '🇹🇭', decimals: 2 },
+      { code: 'KRW', name: '韓圜', flag: '🇰🇷', decimals: 0 },
+      { code: 'MYR', name: '馬幣', flag: '🇲🇾', decimals: 2 },
+      { code: 'SGD', name: '新幣', flag: '🇸🇬', decimals: 2 }
+    ];
+
+    // 內建備援匯率（基準 USD = 1），首次無網路時亦可使用
+    const FALLBACK_USD_RATES = {
+      USD: 1,
+      TWD: 32.5,
+      JPY: 153.5,
+      EUR: 0.92,
+      THB: 34.2,
+      KRW: 1395,
+      MYR: 4.45,
+      SGD: 1.34
+    };
+
+    let fxRatesCache = JSON.parse(localStorage.getItem('fx_rates_cache') || 'null') || {
+      rates: FALLBACK_USD_RATES,
+      updatedAt: '內建預設匯率（連線後自動更新）'
+    };
+
+    function initFxConverter() {
+      const fromSelect = document.getElementById('fxFromSelect');
+      const toSelect = document.getElementById('fxToSelect');
+
+      const optionsHtml = SUPPORTED_CURRENCIES.map(c =>
+        `<option value="${c.code}">${c.flag} ${c.name} (${c.code})</option>`
+      ).join('');
+
+      fromSelect.innerHTML = optionsHtml;
+      toSelect.innerHTML = optionsHtml;
+
+      fromSelect.value = localStorage.getItem('fx_from_curr') || 'EUR';
+      toSelect.value = localStorage.getItem('fx_to_curr') || 'TWD';
+
+      document.getElementById('fxUpdatedText').textContent = `匯率狀態：${fxRatesCache.updatedAt}`;
+      calculateFx();
+      fetchLatestRates(false);
+    }
+
+    async function fetchLatestRates(showFeedback) {
+      const statusEl = document.getElementById('fxUpdatedText');
+      if (showFeedback) statusEl.textContent = '正在連線更新最新即期匯率...';
+
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) throw new Error('匯率伺服器暫時無回應');
+        const data = await res.json();
+        if (data?.result !== 'success' || !data?.rates) {
+          throw new Error('匯率資料格式異常');
+        }
+
+        const filteredRates = {};
+        SUPPORTED_CURRENCIES.forEach(c => {
+          filteredRates[c.code] = data.rates[c.code] || FALLBACK_USD_RATES[c.code];
+        });
+
+        const now = new Date();
+        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 即期匯率`;
+
+        fxRatesCache = {
+          rates: filteredRates,
+          updatedAt: timeStr
+        };
+        localStorage.setItem('fx_rates_cache', JSON.stringify(fxRatesCache));
+        statusEl.textContent = `匯率狀態：${timeStr}（已離線保存）`;
+        calculateFx();
+      } catch (err) {
+        statusEl.textContent = `離線模式：使用 ${fxRatesCache.updatedAt}`;
+        if (showFeedback) {
+          showAlert(`無法更新即期匯率（目前使用本機快取匯率）：${err.message}`);
+        }
+      }
+    }
+
+    function setFxQuickAmount(val) {
+      document.getElementById('fxAmountInput').value = val;
+      calculateFx();
+    }
+
+    function swapFxCurrencies() {
+      const fromSelect = document.getElementById('fxFromSelect');
+      const toSelect = document.getElementById('fxToSelect');
+      const temp = fromSelect.value;
+      fromSelect.value = toSelect.value;
+      toSelect.value = temp;
+      calculateFx();
+    }
+
+    function formatCurrencyNumber(num, decimals) {
+      return num.toLocaleString('zh-TW', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function calculateFx() {
+      const amount = parseFloat(document.getElementById('fxAmountInput').value) || 0;
+      const fromCode = document.getElementById('fxFromSelect').value;
+      const toCode = document.getElementById('fxToSelect').value;
+
+      localStorage.setItem('fx_from_curr', fromCode);
+      localStorage.setItem('fx_to_curr', toCode);
+
+      const rates = fxRatesCache.rates || FALLBACK_USD_RATES;
+      const fromRate = rates[fromCode] || 1;
+      const toRate = rates[toCode] || 1;
+
+      const unitRate = toRate / fromRate;
+      const inverseRate = fromRate / toRate;
+      const converted = amount * unitRate;
+
+      const toMeta = SUPPORTED_CURRENCIES.find(c => c.code === toCode) || { decimals: 2 };
+
+      document.getElementById('fxRateInfo').textContent = `1 ${fromCode} ≈ ${unitRate.toFixed(4)} ${toCode}`;
+      document.getElementById('fxResultValue').textContent = formatCurrencyNumber(converted, toMeta.decimals);
+      document.getElementById('fxResultCode').textContent = toCode;
+      document.getElementById('fxInverseInfo').textContent = `1 ${toCode} ≈ ${inverseRate.toFixed(4)} ${fromCode}`;
+
+      // 同步渲染 8 種貨幣對照格
+      const gridEl = document.getElementById('fxAllRatesGrid');
+      gridEl.innerHTML = SUPPORTED_CURRENCIES.map(c => {
+        const val = amount * ((rates[c.code] || 1) / fromRate);
+        const isTarget = c.code === toCode;
+        const cardStyle = isTarget
+          ? 'border-teal-600 bg-teal-50/60'
+          : 'border-slate-200/80 bg-slate-50/70';
+        return `
+          <button type="button" onclick="selectTargetCurrency('${c.code}')" class="text-left rounded-xl p-2.5 border ${cardStyle} hover:border-teal-500 transition">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">${c.flag} ${c.name}</span>
+              <span class="text-[11px] font-semibold text-slate-400">${c.code}</span>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900 mt-1 truncate">${formatCurrencyNumber(val, c.decimals)}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTargetCurrency(code) {
+      document.getElementById('fxToSelect').value = code;
+      calculateFx();
     }
   </script>
 </body>
