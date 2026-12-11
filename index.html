@@ -142,20 +142,20 @@
       </div>
     </section>
 
-    <!-- 分頁 3：景點導覽 -->
+    <!-- 分頁 3：故宮策展級深度導覽 -->
     <section id="tab-guide" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 text-center">
-        <h2 class="text-sm font-bold text-slate-900">AI 隨身景點歷史導覽員</h2>
-        <p class="text-xs text-slate-500">拍下建築、畫作或街景，或從相簿挑照片聽故事</p>
+        <h2 class="text-sm font-bold text-slate-900">策展級文物與建築深度導覽</h2>
+        <p class="text-xs text-slate-500">以博物館研究員視角解析年代脈絡、工藝技法與文獻考據</p>
 
         <label class="inline-flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input id="useGpsCheckbox" type="checkbox" checked class="rounded text-teal-700 focus:ring-teal-600" />
-          <span>附帶目前 GPS 座標提高辨識準確率</span>
+          <span>附帶目前 GPS 座標輔助定位館藏或建築</span>
         </label>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <label class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
-            <span>📷</span> 拍景點講故事
+            <span>📷</span> 拍攝展品／建築
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleGuideImage(event)" />
           </label>
           <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
@@ -163,18 +163,48 @@
             <input type="file" accept="image/*" class="hidden" onchange="handleGuideImage(event)" />
           </label>
         </div>
+
+        <!-- 語音聲線與語速自訂列 -->
+        <div class="pt-2 border-t border-slate-100 text-left space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="voiceSelect" class="text-[11px] font-bold text-slate-600 shrink-0">🎙️ 導覽員聲音</label>
+            <select id="voiceSelect" onchange="saveVoicePref()" class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="">載入系統語音中...</option>
+            </select>
+            <button onclick="previewSelectedVoice()" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">
+              試聽
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[11px] font-bold text-slate-600 shrink-0">⏩ 語速：<span id="rateValueLabel">1.0x</span></span>
+            <input id="voiceRateInput" type="range" min="0.7" max="1.4" step="0.05" value="1.0" oninput="saveVoicePref()" class="flex-1 accent-teal-700" />
+          </div>
+        </div>
       </div>
 
-      <!-- 導覽結果區 -->
-      <div id="guideResultBox" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-        <img id="guidePreviewImg" class="w-full h-48 object-cover rounded-xl hidden" alt="景點預覽" />
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="guideTitle" class="text-base font-bold text-slate-900"></h3>
-          <button onclick="speakGuideText()" class="px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-bold hover:bg-teal-100">
-            🔊 語音朗讀
+      <!-- 博物館策展銘牌與解說卡片 -->
+      <div id="guideResultBox" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <img id="guidePreviewImg" class="w-full h-52 object-cover rounded-xl hidden" alt="展品或建築預覽" />
+
+        <!-- 博物館展品銘牌（Placard） -->
+        <div class="border-l-4 border-teal-700 pl-3.5 py-0.5 space-y-1">
+          <p id="guideMetaTag" class="text-[11px] font-bold tracking-wide text-teal-800 uppercase"></p>
+          <h3 id="guideTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h3>
+          <p id="guideCreatorEra" class="text-xs font-medium text-slate-500"></p>
+        </div>
+
+        <!-- 語音控制列 -->
+        <div class="flex items-center gap-2">
+          <button onclick="speakGuideText()" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs">
+            <span>🔊</span> 播放策展語音導覽
+          </button>
+          <button onclick="stopGuideSpeech()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
+            ⏹ 停止
           </button>
         </div>
-        <p id="guideContent" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+
+        <!-- 結構化專業導覽內容 -->
+        <div id="guideStructuredSections" class="space-y-3.5 text-sm text-slate-700 leading-relaxed"></div>
       </div>
     </section>
 
@@ -199,7 +229,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
-      <span>景點導覽</span>
+      <span>深度導覽</span>
     </button>
   </nav>
 
@@ -262,6 +292,8 @@
     let mapMarkers = [];
     let mapPolyline = null;
     let selectedDay = 'ALL';
+    let availableVoices = [];
+    let currentGuideSpeechText = '';
 
     let itineraryData = JSON.parse(localStorage.getItem('travel_itinerary') || '[]');
     let menuData = JSON.parse(localStorage.getItem('travel_menu') || '{"language":"西班牙文","greeting":"¡Hola! Nos gustaría pedir:","items":[]}');
@@ -272,6 +304,7 @@
       initMap();
       renderItinerary();
       renderMenu();
+      initVoiceSelector();
 
       if (!localStorage.getItem('gemini_api_key')) {
         openSettingsModal();
@@ -560,7 +593,7 @@
       event.target.value = '';
     }
 
-    // ================= 2. 菜單翻譯與點餐卡（支援多張 + 保留已點餐點） =================
+    // ================= 2. 菜單翻譯與點餐卡 =================
     function mergeMenuItems(existingItems, incomingItems) {
       const result = [...(existingItems || [])];
       (incomingItems || []).forEach(newItem => {
@@ -573,7 +606,6 @@
         });
 
         if (dupIdx >= 0) {
-          // 保留原本已點數量，補齊缺漏資訊
           result[dupIdx] = {
             ...newItem,
             ...result[dupIdx],
@@ -751,7 +783,83 @@
       document.getElementById('orderCardModal').classList.add('hidden');
     }
 
-    // ================= 3. 景點歷史導覽 =================
+    // ================= 3. 故宮策展級深度導覽 + 自選語音 =================
+    function initVoiceSelector() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('voiceSelect').innerHTML = '<option value="">此瀏覽器不支援語音</option>';
+        return;
+      }
+
+      const savedRate = localStorage.getItem('guide_voice_rate') || '1.0';
+      document.getElementById('voiceRateInput').value = savedRate;
+      document.getElementById('rateValueLabel').textContent = `${Number(savedRate).toFixed(2).replace(/\.00$/, '.0')}x`;
+
+      const populateVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return;
+
+        // 優先將繁體中文 / 中文語音排在最前面，其餘語言列於後方
+        const zhVoices = voices.filter(v => /zh|cmn|yue/i.test(v.lang));
+        const otherVoices = voices.filter(v => !/zh|cmn|yue/i.test(v.lang));
+        availableVoices = [...zhVoices, ...otherVoices];
+
+        const selectEl = document.getElementById('voiceSelect');
+        const savedVoiceURI = localStorage.getItem('guide_voice_uri') || '';
+
+        selectEl.innerHTML = availableVoices.map(v => {
+          const tag = v.lang.includes('TW') ? '台灣' : v.lang.includes('HK') ? '粵語' : v.lang.includes('CN') ? '普通話' : v.lang;
+          return `<option value="${v.voiceURI}">[${tag}] ${v.name}</option>`;
+        }).join('');
+
+        if (savedVoiceURI && availableVoices.some(v => v.voiceURI === savedVoiceURI)) {
+          selectEl.value = savedVoiceURI;
+        } else {
+          const defaultTw = availableVoices.find(v => v.lang.includes('TW')) || zhVoices[0];
+          if (defaultTw) selectEl.value = defaultTw.voiceURI;
+        }
+      };
+
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function saveVoicePref() {
+      const voiceURI = document.getElementById('voiceSelect').value;
+      const rate = document.getElementById('voiceRateInput').value;
+      localStorage.setItem('guide_voice_uri', voiceURI);
+      localStorage.setItem('guide_voice_rate', rate);
+      document.getElementById('rateValueLabel').textContent = `${Number(rate).toFixed(2).replace(/\.00$/, '.0')}x`;
+    }
+
+    function speakTextWithPref(text) {
+      if (!('speechSynthesis' in window)) {
+        showAlert('此瀏覽器不支援語音朗讀功能');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const selectedURI = document.getElementById('voiceSelect').value;
+      const chosenVoice = availableVoices.find(v => v.voiceURI === selectedURI);
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang;
+      } else {
+        utter.lang = 'zh-TW';
+      }
+      utter.rate = parseFloat(document.getElementById('voiceRateInput').value || '1.0');
+      window.speechSynthesis.speak(utter);
+    }
+
+    function previewSelectedVoice() {
+      speakTextWithPref('歡迎蒞臨，這件作品展現了極為精湛的時代工藝與空間層次。');
+    }
+
+    function stopGuideSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
     function getCurrentCoords() {
       return new Promise((resolve) => {
         if (!navigator.geolocation) return resolve(null);
@@ -768,7 +876,8 @@
       if (!file) return;
       event.target.value = '';
       hideAlert();
-      showLoading('AI 導遊正在辨識景點與歷史典故...');
+      stopGuideSpeech();
+      showLoading('策展研究員正在檢索文獻與技法脈絡...');
 
       try {
         const compressed = await compressImageFile(file);
@@ -784,10 +893,15 @@
           }
         }
 
-        const prompt = `你是一位幽默風趣、知識淵博的專業隨身導遊。請辨識這張照片中的建築、藝術品、地標或街景，並用繁體中文輸出純 JSON 物件（不要任何 Markdown 標記），格式如下：
+        const prompt = `請扮演國立故宮博物院資深策展人與研究員，以沉穩、知性、具學術考據與藝術鑑賞深度的語氣，為參觀者解說畫面中的建築、繪畫、雕塑或文物（不要把對方當成一般觀光客，避免輕浮口吻或無根據的野史）。
+請以繁體中文輸出純 JSON 物件（不要任何 Markdown 標記），格式如下：
 {
-  "title": "景點或作品名稱",
-  "story": "用生動口語介紹它的歷史背景、建築特色與1個有趣的冷知識（約200~300字，分段清楚）"
+  "categoryTag": "館藏或建築類別｜流派風格（例如：宗教建築｜加泰隆尼亞現代主義）",
+  "title": "作品或建築正式名稱（可附原文）",
+  "creatorAndEra": "作者／建築師｜年代與所在地",
+  "context": "【時代背景與創作脈絡】說明其歷史局勢、贊助者或建造緣起（約90~120字）",
+  "craftsmanship": "【視覺鑑賞與工藝技法】引導觀察空間結構、構圖透視、材質肌理或雕刻細節（約100~140字）",
+  "provenance": "【歷史定位與文獻考據】說明其在藝術史／建築史的地位，或修復、改建、收藏流傳的關鍵考據（約80~110字）"
 }${gpsHint}`;
 
         const reply = await callGeminiAPI([
@@ -795,28 +909,42 @@
           { inlineData: { mimeType: compressed.mimeType, data: compressed.base64 } }
         ]);
         const parsed = extractJsonFromText(reply);
-        document.getElementById('guideTitle').textContent = parsed.title || '景點導覽解說';
-        document.getElementById('guideContent').textContent = parsed.story || reply;
+
+        document.getElementById('guideMetaTag').textContent = parsed.categoryTag || '館藏與建築鑑賞';
+        document.getElementById('guideTitle').textContent = parsed.title || '文物與建築解析';
+        document.getElementById('guideCreatorEra').textContent = parsed.creatorAndEra || '';
+
+        const sections = [
+          { heading: '一、時代背景與創作脈絡', body: parsed.context },
+          { heading: '二、視覺鑑賞與工藝技法', body: parsed.craftsmanship },
+          { heading: '三、歷史定位與文獻考據', body: parsed.provenance }
+        ].filter(s => s.body);
+
+        const container = document.getElementById('guideStructuredSections');
+        if (sections.length) {
+          container.innerHTML = sections.map(s => `
+            <div class="space-y-1">
+              <h4 class="text-xs font-extrabold text-teal-800 tracking-wide">${s.heading}</h4>
+              <p class="text-sm text-slate-700 leading-relaxed">${s.body}</p>
+            </div>
+          `).join('');
+          currentGuideSpeechText = `${parsed.title}。${parsed.creatorAndEra || ''}。${sections.map(s => `${s.heading}。${s.body}`).join('。')}`;
+        } else {
+          container.innerHTML = `<p class="whitespace-pre-line">${reply}</p>`;
+          currentGuideSpeechText = reply;
+        }
+
         document.getElementById('guideResultBox').classList.remove('hidden');
       } catch (err) {
-        showAlert(`景點導覽失敗：${err.message}`);
+        showAlert(`導覽解析失敗：${err.message}`);
       } finally {
         hideLoading();
       }
     }
 
     function speakGuideText() {
-      if (!('speechSynthesis' in window)) {
-        showAlert('此瀏覽器不支援語音朗讀功能');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const title = document.getElementById('guideTitle').textContent;
-      const content = document.getElementById('guideContent').textContent;
-      const utter = new SpeechSynthesisUtterance(`${title}。${content}`);
-      utter.lang = 'zh-TW';
-      utter.rate = 1.05;
-      window.speechSynthesis.speak(utter);
+      if (!currentGuideSpeechText) return;
+      speakTextWithPref(currentGuideSpeechText);
     }
   </script>
 </body>
