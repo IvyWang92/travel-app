@@ -1,1525 +1,935 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>旅伴小助手 · 個人旅遊工具</title>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
+  <title>旅伴隨行｜行程地圖・菜單點餐・景點導覽</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet CSS & JS (零成本 OpenStreetMap 備援地圖) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a',
-            },
-            sand: {
-              50: '#faf8f5',
-              100: '#f3efe8',
-              200: '#e6dfd3',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    body {
-      background-color: #faf8f5;
-      color: #1e293b;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .pb-safe {
-      padding-bottom: env(safe-area-inset-bottom, 12px);
-    }
-    #map-container, #osm-map {
-      z-index: 1;
-    }
+    body { -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #map { height: 340px; width: 100%; z-index: 1; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans select-none">
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-24">
 
-  <!-- 頂部導航列 -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sand-200 px-4 py-3 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
+  <!-- 頂部列 -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-base font-bold text-slate-800 leading-tight">旅伴小助手</h1>
-        <p id="header-status" class="text-[11px] text-slate-500 flex items-center gap-1">
-          <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-          <span id="status-text">離線快取就緒</span>
-        </p>
+        <h1 class="text-base font-bold tracking-wide">旅伴隨行 Lite</h1>
+        <p class="text-[11px] text-slate-300">自帶金鑰・離線快取・零後端成本</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openGuideModal()" class="text-xs bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-lg transition">
+          金鑰說明
+        </button>
+        <button onclick="toggleSettingsModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-lg transition">
+          設定 Key
+        </button>
       </div>
     </div>
-
-    <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 active:scale-95 transition text-slate-700 text-xs font-semibold">
-      <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-      <span id="header-key-badge">API 設定</span>
-    </button>
   </header>
 
-  <!-- 全域提示訊息 Toast -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- 主內容區塊 -->
-  <main class="flex-1 pb-24 max-w-2xl w-full mx-auto">
-
-    <!-- ==================== 分頁 1：行程地圖 ==================== -->
-    <section id="tab-map" class="p-4 space-y-4">
-      <!-- 行程匯入與分享折疊卡片 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-sand-200 overflow-hidden">
-        <button onclick="toggleImportDrawer()" class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-white hover:bg-sand-50 transition">
-          <div class="flex items-center gap-2.5">
-            <span class="text-lg">🗺️</span>
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">匯入文字行程 / 與旅伴分享</h2>
-              <p class="text-xs text-slate-500">貼上行程自動標記座標，或匯出 JSON 傳給朋友</p>
-            </div>
-          </div>
-          <svg id="import-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
+  <!-- API Key 設定彈窗 -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">API 金鑰設定</h2>
+        <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        金鑰僅儲存在你的手機或瀏覽器 <code class="bg-slate-100 px-1 rounded">localStorage</code>，直接連線至 Google 官方 API，不會經過任何第三方伺服器。
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key（菜單翻譯、景點導覽、行程解析）</label>
+        <input id="geminiKeyInput" type="password" placeholder="貼上 AIzaSy... 開頭的金鑰"
+          class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800" />
+        <div class="mt-1 flex justify-between items-center text-[11px]">
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-600 underline">前往 Google AI Studio 免費取得</a>
+          <span class="text-slate-400">建議使用 Gemini Flash 模型</span>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Google Maps API Key（選填；留空自動使用免費 OpenStreetMap）</label>
+        <input id="gmapsKeyInput" type="password" placeholder="選填：貼上 Google Maps JS API Key"
+          class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="clearAllCache()" class="px-3 py-2 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium">
+          清除本地快取
         </button>
+        <button onclick="saveApiKeys()" class="flex-1 py-2 text-sm bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold">
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
 
-        <div id="import-drawer" class="px-4 pb-4 pt-2 border-t border-sand-100 space-y-3">
-          <textarea id="itinerary-input" rows="4" class="w-full rounded-xl border border-slate-200 bg-sand-50 p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600 select-text" placeholder="範例：
-Day 1: 10:00 聖家族教堂 (Sagrada Familia), 13:30 Ciutat Comtal 吃 Tapas, 16:00 奎爾公園
-Day 2: 09:30 巴特略之家, 12:30 波蓋利亞市場午餐, 15:00 哥德區散步"></textarea>
+  <!-- 首次開啟新手引導彈窗 -->
+  <div id="guideModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">歡迎使用旅伴隨行 Lite</h2>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        這款工具採用 <strong>自帶金鑰（BYOK）</strong> 設計，你只要準備自己的 Gemini API Key 就能使用菜單翻譯、景點導覽與行程匯入；也可以先點範例體驗介面。
+      </p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
+        <div class="font-bold text-slate-900">3 步驟取得免費 Gemini API Key：</div>
+        <div>1. 前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-600 underline font-medium">Google AI Studio</a> 並登入你的 Google 帳號。</div>
+        <div>2. 點擊 <strong>Create API key</strong> 建立一組金鑰並複製。</div>
+        <div>3. 回到本頁點擊右上角 <strong>設定 Key</strong> 貼上並儲存即可開始使用。</div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeGuideModal(); loadSampleItinerary();" class="px-3.5 py-2.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-medium">
+          先看範例體驗
+        </button>
+        <button onclick="closeGuideModal(); toggleSettingsModal();" class="flex-1 py-2.5 text-sm bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold">
+          立即填寫 API Key
+        </button>
+      </div>
+    </div>
+  </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button onclick="parseItineraryWithAI()" id="btn-parse-itinerary" class="flex-1 min-w-[165px] bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              AI 解析並標記至地圖
+  <!-- 全螢幕「給店員看的點餐卡」Modal -->
+  <div id="orderCardModal" class="fixed inset-0 bg-white z-50 hidden flex-col">
+    <div class="bg-amber-500 text-slate-950 px-4 py-3 flex items-center justify-between shadow">
+      <span class="font-bold text-base">給店員看的點餐清單</span>
+      <button onclick="closeOrderCard()" class="bg-slate-950 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
+        關閉返回
+      </button>
+    </div>
+    <div id="orderCardContent" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="max-w-2xl mx-auto p-4 space-y-4">
+
+    <!-- 分頁 1：行程地圖 -->
+    <section id="tab-map" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="font-bold text-slate-900">行程匯入與地圖標記</h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="loadSampleItinerary()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
+              載入範例行程
             </button>
-            <button onclick="loadSampleItinerary()" class="bg-sand-100 hover:bg-sand-200 active:scale-[0.98] text-slate-700 font-semibold text-xs py-2.5 px-3.5 rounded-xl transition">
-              載入巴塞隆納範例
+            <button onclick="exportItineraryJson()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
+              匯出 JSON
             </button>
-          </div>
-
-          <!-- 旅伴分享：匯出 / 匯入 JSON 列 -->
-          <div class="pt-2 border-t border-sand-100 flex items-center justify-between gap-2">
-            <span class="text-[11px] font-medium text-slate-500">多人同行免重複扣額度：</span>
-            <div class="flex gap-2">
-              <button onclick="exportItineraryJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-                <span>📤 匯出行程</span>
-              </button>
-              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-                <span>📥 匯入 JSON</span>
-                <input type="file" accept=".json,application/json" class="hidden" onchange="importItineraryJson(event)" />
-              </label>
-            </div>
+            <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg cursor-pointer">
+              匯入 JSON
+              <input type="file" accept="application/json,.json" onchange="importItineraryJson(event)" class="hidden" />
+            </label>
           </div>
         </div>
-      </div>
-
-      <!-- 天數篩選膠囊列 -->
-      <div id="day-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-        <!-- 動態生成 Day 按鈕 -->
-      </div>
-
-      <!-- 地圖顯示區 -->
-      <div class="relative bg-white rounded-2xl shadow-sm border border-sand-200 overflow-hidden">
-        <!-- 地圖模式提示條 -->
-        <div id="map-mode-banner" class="bg-amber-50 border-b border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-center justify-between">
-          <span>目前使用免費 OpenStreetMap（未設定 Google Maps Key）</span>
-          <button onclick="openSettingsModal()" class="underline font-semibold ml-2 shrink-0">去設定</button>
-        </div>
-
-        <!-- Google Maps 容器 -->
-        <div id="google-map-wrapper" class="hidden w-full h-[340px] sm:h-[400px]">
-          <div id="map-container" class="w-full h-full"></div>
-        </div>
-
-        <!-- OpenStreetMap 備援容器 -->
-        <div id="osm-map-wrapper" class="w-full h-[340px] sm:h-[400px]">
-          <div id="osm-map" class="w-full h-full"></div>
-        </div>
-      </div>
-
-      <!-- 選中地點的詳細資訊與一鍵導航卡片 -->
-      <div id="selected-place-card" class="hidden bg-white rounded-2xl p-4 shadow-md border-2 border-brand-600 transition-all">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span id="card-day-badge" class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-xs font-bold">Day 1</span>
-              <span id="card-time" class="text-xs font-semibold text-slate-500">10:00</span>
-              <span id="card-category" class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">景點</span>
-            </div>
-            <h3 id="card-title" class="text-lg font-bold text-slate-900">地點名稱</h3>
-            <p id="card-notes" class="text-sm text-slate-600 mt-1 leading-relaxed">備註說明</p>
-          </div>
-          <button onclick="closePlaceCard()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+        <textarea id="itineraryText" rows="4"
+          placeholder="貼上你的文字行程，例如：&#10;Day 1: 09:30 聖家族教堂, 12:30 La Barra de Cañabota 吃海鮮, 16:00 奎爾公園&#10;Day 2: 10:00 普拉多博物館, 14:00 麗池公園"
+          class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span id="mapStatus" class="text-xs text-slate-500">尚未載入行程座標</span>
+          <button onclick="parseItineraryWithAI()" id="parseBtn"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-xl transition">
+            解析並標記到地圖
           </button>
         </div>
-        <div class="mt-3 pt-3 border-t border-slate-100 flex gap-2">
-          <a id="card-nav-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            開啟 Google Maps 導航
-          </a>
+      </div>
+
+      <!-- 天數篩選列 -->
+      <div id="dayFilterBar" class="flex gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <!-- 地圖容器 -->
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80">
+        <div id="map"></div>
+        <div id="googleMapFallbackNote" class="px-3 py-2 bg-slate-50 text-[11px] text-slate-500 border-t border-slate-100">
+          目前使用免費 OpenStreetMap 顯示圖釘；點擊下方地點可一鍵開啟手機 Google Maps 導航。
         </div>
       </div>
 
-      <!-- 行程列表清單 -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-bold text-slate-700">行程站點清單</h3>
-          <span id="itinerary-count" class="text-xs text-slate-500">共 0 個地點</span>
-        </div>
-        <div id="itinerary-list" class="space-y-2.5">
-          <!-- 動態渲染清單 -->
-        </div>
-      </div>
+      <!-- 行程地點列表 -->
+      <div id="stopList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== 分頁 2：菜單點餐 ==================== -->
-    <section id="tab-menu" class="hidden p-4 space-y-4">
-      <!-- 拍照 / 相簿上傳區塊 -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 text-center space-y-3">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-2xl">
-          🍽️
+    <!-- 分頁 2：菜單翻譯與點餐卡 -->
+    <section id="tab-menu" class="space-y-4 hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-900">菜單拍照／選圖翻譯</h2>
+          <button onclick="loadSampleMenu()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
+            載入範例菜單
+          </button>
         </div>
-        <div>
-          <h2 class="text-base font-bold text-slate-800">外文菜單即時翻譯 & 點餐卡</h2>
-          <p class="text-xs text-slate-500 mt-0.5">支援現拍菜單或從相簿挑選截圖，翻譯結果自動離線保存</p>
-        </div>
+        <p class="text-xs text-slate-500">
+          支援直接拍照或從相簿挑選菜單照片，自動壓縮後辨識菜名、翻譯與食材，並可勾選數量生成給店員看的點餐卡。
+        </p>
 
-        <!-- 雙模式選圖按鈕列：相機拍照 + 從相簿選照 -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <label class="cursor-pointer bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-semibold text-sm py-3 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
+        <!-- 隱藏的兩個檔案輸入：一個開相機、一個選相簿 -->
+        <input id="menuCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMenuImage(event)" />
+        <input id="menuAlbumInput" type="file" accept="image/*" class="hidden" onchange="handleMenuImage(event)" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="document.getElementById('menuCameraInput').click()"
+            class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-3 px-3 rounded-xl text-sm font-semibold transition">
             <span>相機拍照</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMenuImageUpload(event)" />
-          </label>
-
-          <label class="cursor-pointer bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 font-bold text-sm py-3 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
+          </button>
+          <button onclick="document.getElementById('menuAlbumInput').click()"
+            class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 py-3 px-3 rounded-xl text-sm font-semibold transition">
             <span>從相簿選照</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handleMenuImageUpload(event)" />
-          </label>
-        </div>
-
-        <div class="pt-0.5">
-          <button onclick="loadSampleMenu()" class="w-full bg-sand-100 hover:bg-sand-200 active:scale-[0.99] text-slate-700 font-semibold text-xs py-2.5 px-3.5 rounded-xl transition">
-            ✨ 載入西班牙 Tapas 範例菜單（免 API 體驗）
           </button>
         </div>
 
-        <!-- 菜單解析 Loading 狀態 -->
-        <div id="menu-loading" class="hidden py-4 flex flex-col items-center gap-2">
-          <div class="w-7 h-7 border-3 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-          <p class="text-xs font-medium text-brand-800">正在壓縮圖片並請 AI 翻譯菜色中...</p>
+        <div id="menuPreviewBox" class="hidden">
+          <img id="menuPreviewImg" alt="菜單預覽" class="w-full max-h-52 object-cover rounded-xl border border-slate-200" />
         </div>
-      </div>
-
-      <!-- 菜單語言與清除操作列 -->
-      <div id="menu-toolbar" class="hidden flex items-center justify-between px-1">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-700">辨識語言：</span>
-          <span id="menu-detected-lang" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">西班牙文</span>
-        </div>
-        <button onclick="clearMenuQuantities()" class="text-xs text-slate-500 hover:text-rose-600 underline">歸零所有數量</button>
+        <div id="menuStatus" class="text-xs text-slate-500">尚未辨識菜單</div>
       </div>
 
       <!-- 翻譯後的菜單列表 -->
-      <div id="menu-list" class="space-y-3 pb-20">
-        <!-- 動態生成菜色卡片 -->
-      </div>
+      <div id="menuItemsContainer" class="space-y-2.5"></div>
 
-      <!-- 底部懸浮點餐統計條 -->
-      <div id="order-sticky-bar" class="hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-xl bg-slate-900 text-white rounded-2xl p-3.5 shadow-xl flex items-center justify-between">
+      <!-- 底部浮動/固定生成點餐卡按鈕列 -->
+      <div id="orderBar" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between hidden">
         <div>
-          <p class="text-xs text-slate-300">已選取餐點</p>
-          <p class="text-base font-bold"><span id="total-selected-count" class="text-amber-400 text-lg">0</span> 道菜色</p>
+          <div class="text-xs text-amber-800 font-medium">已選餐點總數</div>
+          <div id="selectedCountText" class="text-base font-bold text-amber-950">0 份</div>
         </div>
-        <button onclick="openOrderCardModal()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-sm py-2.5 px-4 rounded-xl shadow transition flex items-center gap-1.5">
-          <span>生成給店員看的點餐卡</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+        <button onclick="openOrderCard()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          生成給店員看的點餐卡
         </button>
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：景點導覽 ==================== -->
-    <section id="tab-guide" class="hidden p-4 space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 space-y-3.5">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0">
-            🏛️
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-slate-800">AI 隨身歷史導遊</h2>
-            <p class="text-xs text-slate-500">現場拍攝或從相簿挑選建築畫作，聽懂背後的故事與冷知識</p>
-          </div>
-        </div>
+    <!-- 分頁 3：拍景點講歷史典故 -->
+    <section id="tab-guide" class="space-y-4 hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <h2 class="font-bold text-slate-900">拍景點／選照片聽歷史典故</h2>
+        <p class="text-xs text-slate-500">
+          拍下建築、雕像、畫作或從相簿挑照片，可選擇是否帶入目前 GPS 座標提高辨識準確度。
+        </p>
 
-        <!-- GPS 輔助開關 -->
-        <label class="flex items-center justify-between p-3 rounded-xl bg-sand-50 border border-sand-200 cursor-pointer">
-          <div class="flex items-center gap-2.5">
-            <span class="text-base">📍</span>
-            <div>
-              <p class="text-xs font-bold text-slate-800">附帶目前 GPS 定位提高準確率</p>
-              <p id="gps-status-text" class="text-[11px] text-slate-500">現場拍攝時建議開啟（若選相簿舊照可關閉）</p>
-            </div>
-          </div>
-          <input type="checkbox" id="guide-use-gps" checked class="w-5 h-5 accent-brand-700 rounded cursor-pointer" />
+        <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <input id="includeGpsCheckbox" type="checkbox" checked class="rounded text-slate-900" />
+          <span>附帶目前 GPS 定位座標（提升地標辨識準確度）</span>
         </label>
 
-        <!-- 雙模式選圖按鈕列：相機拍照 + 從相簿選照 -->
+        <!-- 隱藏的兩個檔案輸入：相機拍照 & 從相簿選照 -->
+        <input id="guideCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleGuideImage(event)" />
+        <input id="guideAlbumInput" type="file" accept="image/*" class="hidden" onchange="handleGuideImage(event)" />
+
         <div class="grid grid-cols-2 gap-2.5">
-          <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm py-3.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
+          <button onclick="document.getElementById('guideCameraInput').click()"
+            class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-3 px-3 rounded-xl text-sm font-semibold transition">
             <span>相機拍照</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSightImageUpload(event)" />
-          </label>
-
-          <label class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-800 border border-indigo-200 font-bold text-sm py-3.5 px-3 rounded-xl transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
+          </button>
+          <button onclick="document.getElementById('guideAlbumInput').click()"
+            class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 py-3 px-3 rounded-xl text-sm font-semibold transition">
             <span>從相簿選照</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handleSightImageUpload(event)" />
-          </label>
+          </button>
         </div>
 
-        <!-- 導覽 Loading -->
-        <div id="guide-loading" class="hidden py-4 flex flex-col items-center gap-2">
-          <div class="w-7 h-7 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-          <p id="guide-loading-text" class="text-xs font-medium text-indigo-800">導遊正在翻閱歷史資料中...</p>
+        <div id="guidePreviewBox" class="hidden">
+          <img id="guidePreviewImg" alt="景點預覽" class="w-full max-h-56 object-cover rounded-xl border border-slate-200" />
         </div>
+        <div id="guideStatus" class="text-xs text-slate-500">尚未拍攝或選取景點照片</div>
       </div>
 
-      <!-- 最新導覽結果卡片 -->
-      <div id="current-guide-card" class="hidden bg-white rounded-2xl shadow-sm border border-sand-200 overflow-hidden">
-        <img id="guide-preview-img" src="" alt="景點照片" class="w-full h-48 object-cover bg-slate-100" />
-        <div class="p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">AI 語音導覽</span>
-              <h3 id="guide-title" class="text-lg font-bold text-slate-900 mt-1">景點名稱</h3>
-            </div>
-            <!-- 語音朗讀按鈕 -->
-            <button id="btn-tts-toggle" onclick="toggleSpeech()" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition">
-              <svg id="tts-icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clip-rule="evenodd" />
-              </svg>
-              <span id="tts-btn-text">語音朗讀</span>
-            </button>
-          </div>
-          <div id="guide-content" class="text-sm text-slate-700 leading-relaxed space-y-2 select-text"></div>
+      <!-- 導覽解說結果 -->
+      <div id="guideResultCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="guideTitle" class="font-bold text-base text-slate-900">景點導覽</h3>
+          <button onclick="speakGuideText()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg font-medium">
+            語音朗讀
+          </button>
         </div>
+        <div id="guideBody" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
       </div>
 
       <!-- 歷史導覽紀錄 -->
-      <div id="guide-history-section" class="space-y-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-bold text-slate-700">最近導覽紀錄（離線保存）</h3>
-          <button onclick="clearGuideHistory()" class="text-xs text-slate-400 hover:text-rose-600">清除紀錄</button>
-        </div>
-        <div id="guide-history-list" class="space-y-2"></div>
-      </div>
+      <div id="guideHistoryContainer" class="space-y-2.5"></div>
     </section>
 
   </main>
 
-  <!-- ==================== 底部固定導航列 ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-sand-200 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
-    <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
-      <button onclick="switchTab('map')" id="nav-btn-map" class="flex flex-col items-center justify-center gap-1 text-brand-700 font-bold transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-        </svg>
-        <span class="text-xs">行程地圖</span>
+  <!-- 底部三頁籤導覽列 -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+    <div class="max-w-2xl mx-auto grid grid-cols-3">
+      <button id="nav-map" onclick="switchTab('map')" class="py-3 text-xs font-bold text-slate-900 border-t-2 border-slate-900">
+        行程地圖
       </button>
-
-      <button onclick="switchTab('menu')" id="nav-btn-menu" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-        </svg>
-        <span class="text-xs">菜單點餐</span>
+      <button id="nav-menu" onclick="switchTab('menu')" class="py-3 text-xs font-medium text-slate-500 border-t-2 border-transparent">
+        菜單點餐
       </button>
-
-      <button onclick="switchTab('guide')" id="nav-btn-guide" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="text-xs">景點導覽</span>
+      <button id="nav-guide" onclick="switchTab('guide')" class="py-3 text-xs font-medium text-slate-500 border-t-2 border-transparent">
+        景點導覽
       </button>
     </div>
   </nav>
 
-  <!-- ==================== 彈窗 1：API 金鑰設定（含新手 3 步驟引導） ==================== -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">🔑 設定您的免費 AI 金鑰</h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- 新手 3 步驟申請引導 -->
-      <div class="bg-brand-50/80 border border-brand-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
-        <p class="font-bold text-brand-900">📖 1 分鐘免費取得 Gemini API Key（免綁信用卡）：</p>
-        <ol class="list-decimal list-inside space-y-1 text-slate-600 leading-relaxed">
-          <li>點擊下方連結前往 <strong class="text-slate-800">Google AI Studio</strong> 並登入 Google 帳號。</li>
-          <li>點擊右上角藍色的 <strong class="text-slate-800">Create API key</strong> 按鈕。</li>
-          <li>複製產生出來的 <code class="bg-white px-1 py-0.5 rounded border text-brand-800">AIzaSy...</code> 金鑰並貼入下方欄位。</li>
-        </ol>
-        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-brand-700 hover:text-brand-900 underline pt-0.5">
-          <span>👉 點此開啟 Google AI Studio 申請頁面</span>
-        </a>
-      </div>
-
-      <div class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">
-            Gemini API Key <span class="text-rose-500">*必填（AI 翻譯、導覽、行程解析）</span>
-          </label>
-          <input type="password" id="input-gemini-key" placeholder="貼上 AIzaSy 開頭的金鑰..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 select-text" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">
-            Google Maps API Key <span class="text-slate-400 font-normal">（選填，未填寫將自動使用免費地圖）</span>
-          </label>
-          <input type="password" id="input-gmaps-key" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 select-text" />
-        </div>
-      </div>
-
-      <p class="text-[11px] text-slate-500 leading-relaxed bg-sand-50 p-2.5 rounded-xl border border-sand-200">
-        🔒 隱私聲明：您的金鑰僅儲存在您自己手機瀏覽器的 <code class="font-mono text-brand-700">localStorage</code> 中，直接與 Google 官方伺服器連線，不會經過任何第三方伺服器。
-      </p>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="saveApiSettings()" class="flex-1 bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm py-3 rounded-xl shadow transition">
-          儲存金鑰並開始使用
-        </button>
-        <button onclick="closeSettingsModal()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
-          稍後再說
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 彈窗 2：給店員看的超高對比點餐卡 ==================== -->
-  <div id="order-card-modal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col">
-    <!-- 頂部禮貌問候語 -->
-    <div class="bg-amber-400 text-slate-950 px-5 py-5 shadow-md">
-      <div class="max-w-xl mx-auto">
-        <p class="text-xs font-bold uppercase tracking-wider opacity-75">請將此畫面直接遞給店員看</p>
-        <h2 id="order-card-greeting" class="text-2xl sm:text-3xl font-black mt-1 leading-tight">
-          ¡Hola! Quisiera pedir esto, por favor:
-        </h2>
-        <p id="order-card-subgreeting" class="text-sm font-semibold mt-1 opacity-85">
-          您好！我想點以下這些餐點，謝謝：
-        </p>
-      </div>
-    </div>
-
-    <!-- 點餐品項大字體列表 -->
-    <div class="flex-1 overflow-y-auto p-5">
-      <div id="order-card-items" class="max-w-xl mx-auto space-y-3.5">
-        <!-- 動態生成大字體品項 -->
-      </div>
-    </div>
-
-    <!-- 底部返回修改按鈕 -->
-    <div class="p-4 bg-slate-900 border-t border-slate-800 pb-safe">
-      <div class="max-w-xl mx-auto flex items-center justify-between gap-4">
-        <div>
-          <span class="text-xs text-slate-400">總計份數 / 預估金額</span>
-          <p id="order-card-total" class="text-lg sm:text-xl font-black text-amber-400">0 份</p>
-        </div>
-        <button onclick="closeOrderCardModal()" class="flex-1 bg-white hover:bg-slate-100 active:scale-95 text-slate-950 font-bold text-base py-3.5 px-6 rounded-2xl shadow transition">
-          ← 返回修改菜單
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 用於前端壓縮圖片的隱藏 Canvas -->
-  <canvas id="image-compress-canvas" class="hidden"></canvas>
-
   <script>
-    // ==================== 全域狀態與常數 ====================
     const STORAGE_KEYS = {
-      GEMINI_KEY: 'travel_app_gemini_key',
-      GMAPS_KEY: 'travel_app_gmaps_key',
-      ITINERARY: 'travel_app_itinerary_v1',
-      MENU: 'travel_app_menu_v1',
-      GUIDE_HISTORY: 'travel_app_guide_history_v1',
-      ONBOARDING_SEEN: 'travel_app_onboarding_seen_v1'
+      GEMINI_KEY: 'trip_app_gemini_key_v1',
+      GMAPS_KEY: 'trip_app_gmaps_key_v1',
+      ITINERARY: 'trip_app_itinerary_v1',
+      MENU: 'trip_app_menu_v1',
+      GUIDE_HISTORY: 'trip_app_guide_history_v1',
+      FIRST_VISIT_DONE: 'trip_app_first_visit_done_v1'
     };
 
     let state = {
-      activeTab: 'map',
-      itinerary: [],
+      stops: [],
       selectedDay: 'ALL',
-      menuData: {
-        language: '西班牙文',
-        greeting: '¡Hola! Quisiera pedir esto, por favor:',
-        items: []
-      },
-      guideHistory: [],
-      currentGuideText: '',
-      isSpeaking: false
+      menuItems: [],
+      guideHistory: []
     };
 
-    // 地圖實例變數
-    let googleMap = null;
-    let googleMarkers = [];
-    let googlePolyline = null;
-    let googleMapsLoaded = false;
+    let leafletMap = null;
+    let leafletLayerGroup = null;
+    let gmapInstance = null;
+    let gmapMarkers = [];
+    let gmapPolyline = null;
 
-    let osmMap = null;
-    let osmLayerGroup = null;
-
-    const DAY_COLORS = ['#0d9488', '#e11d48', '#2563eb', '#d97706', '#7c3aed', '#059669'];
-
-    // ==================== 初始化 ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadFromLocalStorage();
-      updateHeaderKeyStatus();
-      initOsmMap();
-      checkAndLoadGoogleMaps();
-      renderDayFilters();
-      renderItineraryUI();
-      renderMenuUI();
-      renderGuideHistory();
-
-      // 首次開啟若未設定 Gemini Key 且未看過引導，自動彈出友善設定引導
-      const hasKey = !!localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
-      const seenOnboarding = !!localStorage.getItem(STORAGE_KEYS.ONBOARDING_SEEN);
-      if (!hasKey && !seenOnboarding) {
-        localStorage.setItem(STORAGE_KEYS.ONBOARDING_SEEN, 'true');
-        setTimeout(() => openSettingsModal(), 400);
-      }
-    });
-
-    function loadFromLocalStorage() {
-      try {
-        const savedItinerary = localStorage.getItem(STORAGE_KEYS.ITINERARY);
-        if (savedItinerary) state.itinerary = JSON.parse(savedItinerary);
-
-        const savedMenu = localStorage.getItem(STORAGE_KEYS.MENU);
-        if (savedMenu) state.menuData = JSON.parse(savedMenu);
-
-        const savedGuides = localStorage.getItem(STORAGE_KEYS.GUIDE_HISTORY);
-        if (savedGuides) state.guideHistory = JSON.parse(savedGuides);
-      } catch (e) {
-        console.error('讀取本地快取失敗:', e);
-      }
-    }
-
-    function updateHeaderKeyStatus() {
-      const hasKey = !!localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
-      const dot = document.getElementById('status-dot');
-      const text = document.getElementById('status-text');
-      const badge = document.getElementById('header-key-badge');
-
-      if (hasKey) {
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block';
-        text.textContent = 'AI 就緒 · 離線快取啟用';
-        badge.textContent = 'API 已設定';
-      } else {
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 inline-block';
-        text.textContent = '尚未設定 AI 金鑰';
-        badge.textContent = '設定金鑰';
-      }
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 text-white',
-        success: 'bg-emerald-700 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-600 text-white'
-      };
-      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-300 opacity-0 translate-y-[-10px]`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', 'translate-y-[-10px]');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-[-10px]');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    // ==================== 分頁切換 ====================
     function switchTab(tabName) {
-      state.activeTab = tabName;
       ['map', 'menu', 'guide'].forEach(t => {
-        const section = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`nav-btn-${t}`);
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
         if (t === tabName) {
-          section.classList.remove('hidden');
-          btn.classList.remove('text-slate-400', 'font-medium');
-          btn.classList.add('text-brand-700', 'font-bold');
+          navBtn.className = 'py-3 text-xs font-bold text-slate-900 border-t-2 border-slate-900';
         } else {
-          section.classList.add('hidden');
-          btn.classList.add('text-slate-400', 'font-medium');
-          btn.classList.remove('text-brand-700', 'font-bold');
+          navBtn.className = 'py-3 text-xs font-medium text-slate-500 border-t-2 border-transparent';
         }
       });
-
       if (tabName === 'map') {
-        if (osmMap) setTimeout(() => osmMap.invalidateSize(), 100);
-        updateOrderStickyBar();
-      } else if (tabName === 'menu') {
-        updateOrderStickyBar();
-      } else {
-        document.getElementById('order-sticky-bar').classList.add('hidden');
+        setTimeout(() => {
+          initOrRefreshMap();
+        }, 80);
       }
     }
 
-    // ==================== API 設定彈窗 ====================
-    function openSettingsModal() {
-      document.getElementById('input-gemini-key').value = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
-      document.getElementById('input-gmaps-key').value = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY) || '';
-      document.getElementById('settings-modal').classList.remove('hidden');
+    function toggleSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('geminiKeyInput').value = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+        document.getElementById('gmapsKeyInput').value = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY) || '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
+    function openGuideModal() {
+      const modal = document.getElementById('guideModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function saveApiSettings() {
-      const geminiKey = document.getElementById('input-gemini-key').value.trim();
-      const gmapsKey = document.getElementById('input-gmaps-key').value.trim();
+    function closeGuideModal() {
+      const modal = document.getElementById('guideModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      localStorage.setItem(STORAGE_KEYS.FIRST_VISIT_DONE, '1');
+    }
 
-      if (geminiKey) {
-        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiKey);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+    function saveApiKeys() {
+      const gemKey = document.getElementById('geminiKeyInput').value.trim();
+      const mapKey = document.getElementById('gmapsKeyInput').value.trim();
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, gemKey);
+      localStorage.setItem(STORAGE_KEYS.GMAPS_KEY, mapKey);
+      toggleSettingsModal();
+      alert('API 金鑰已儲存到本機瀏覽器。');
+      if (mapKey) {
+        loadGoogleMapsScript(mapKey, () => renderMapMarkers());
       }
+    }
 
-      const prevGmapsKey = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY) || '';
-      if (gmapsKey) {
-        localStorage.setItem(STORAGE_KEYS.GMAPS_KEY, gmapsKey);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.GMAPS_KEY);
-      }
-
-      updateHeaderKeyStatus();
-      closeSettingsModal();
-      showToast('API 金鑰設定已儲存至本機！', 'success');
-
-      if (gmapsKey && gmapsKey !== prevGmapsKey) {
-        checkAndLoadGoogleMaps();
-      }
+    function clearAllCache() {
+      if (!confirm('確定要清除所有已儲存的行程、菜單與導覽紀錄嗎？（API 金鑰會保留）')) return;
+      localStorage.removeItem(STORAGE_KEYS.ITINERARY);
+      localStorage.removeItem(STORAGE_KEYS.MENU);
+      localStorage.removeItem(STORAGE_KEYS.GUIDE_HISTORY);
+      state.stops = [];
+      state.menuItems = [];
+      state.guideHistory = [];
+      renderDayFilters();
+      renderStopList();
+      renderMapMarkers();
+      renderMenuItems();
+      renderGuideHistory();
+      document.getElementById('guideResultCard').classList.add('hidden');
+      alert('已清除本地行程與快取資料。');
     }
 
     function getGeminiKey() {
-      const key = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
+      const key = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
       if (!key) {
-        showToast('請先設定您的 Gemini API Key！', 'warning');
-        openSettingsModal();
-        return null;
+        toggleSettingsModal();
+        throw new Error('請先輸入你的 Gemini API Key。');
       }
       return key;
     }
 
-    // ==================== 圖片壓縮工具 (相簿大圖與相機共用) ====================
-    function compressImageToBase64(file, maxWidth = 1024, quality = 0.7) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.getElementById('image-compress-canvas');
-            let width = img.width;
-            let height = img.height;
-
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const base64Data = dataUrl.split(',')[1];
-            resolve({ base64Data, dataUrl });
-          };
-          img.onerror = () => reject(new Error('圖片格式無法讀取'));
-          img.src = e.target.result;
-        };
-        reader.onerror = () => reject(new Error('檔案讀取失敗'));
-        reader.readAsDataURL(file);
-      });
+    function saveStateToStorage() {
+      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(state.stops));
+      localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menuItems));
+      localStorage.setItem(STORAGE_KEYS.GUIDE_HISTORY, JSON.stringify(state.guideHistory));
     }
 
-    // ==================== Gemini API 呼叫核心 ====================
-    async function callGeminiAPI({ prompt, base64Image = null, responseMimeType = 'text/plain' }) {
-      const apiKey = getGeminiKey();
-      if (!apiKey) throw new Error('MISSING_API_KEY');
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const parts = [{ text: prompt }];
-      if (base64Image) {
-        parts.push({
-          inline_data: {
-            mime_type: 'image/jpeg',
-            data: base64Image
-          }
-        });
+    function loadStateFromStorage() {
+      try {
+        const stops = JSON.parse(localStorage.getItem(STORAGE_KEYS.ITINERARY) || '[]');
+        const menu = JSON.parse(localStorage.getItem(STORAGE_KEYS.MENU) || '[]');
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.GUIDE_HISTORY) || '[]');
+        if (Array.isArray(stops)) state.stops = stops;
+        if (Array.isArray(menu)) state.menuItems = menu;
+        if (Array.isArray(history)) state.guideHistory = history;
+      } catch (e) {
+        console.warn('讀取快取失敗', e);
       }
+    }
 
+    async function callGemini(parts, systemInstruction = '', responseMimeType = 'text/plain') {
+      const apiKey = getGeminiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const body = {
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType
-        }
+        contents: [{ role: 'user', parts }],
+        generationConfig: { responseMimeType }
       };
-
+      if (systemInstruction) {
+        body.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `API 請求失敗 (${res.status})`);
-      }
-
       const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('AI 未回傳有效內容');
-      return text;
-    }
-
-    // ==================== 功能 1：行程地圖 ====================
-    function toggleImportDrawer() {
-      const drawer = document.getElementById('import-drawer');
-      const chevron = document.getElementById('import-chevron');
-      drawer.classList.toggle('hidden');
-      chevron.classList.toggle('rotate-180');
-    }
-
-    function initOsmMap() {
-      osmMap = L.map('osm-map', { zoomControl: false }).setView([41.3917, 2.1649], 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxZoom: 19
-      }).addTo(osmMap);
-      osmLayerGroup = L.layerGroup().addTo(osmMap);
-    }
-
-    function checkAndLoadGoogleMaps() {
-      const gmapsKey = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY);
-      if (!gmapsKey) return;
-
-      if (googleMapsLoaded && window.google?.maps) {
-        activateGoogleMapMode();
-        return;
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Gemini API 請求失敗 (${res.status})`);
       }
-
-      window.initGoogleMapCallback = () => {
-        googleMapsLoaded = true;
-        googleMap = new google.maps.Map(document.getElementById('map-container'), {
-          center: { lat: 41.3917, lng: 2.1649 },
-          zoom: 13,
-          mapTypeControl: false,
-          streetViewControl: false,
-          fullscreenControl: false
-        });
-        activateGoogleMapMode();
-        renderMapMarkers();
-      };
-
-      const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(gmapsKey)}&callback=initGoogleMapCallback`;
-      script.async = true;
-      script.defer = true;
-      script.onerror = () => {
-        showToast('Google Maps 載入失敗，將繼續使用免費備援地圖', 'error');
-      };
-      document.head.appendChild(script);
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     }
 
-    function activateGoogleMapMode() {
-      document.getElementById('map-mode-banner').classList.add('hidden');
-      document.getElementById('osm-map-wrapper').classList.add('hidden');
-      document.getElementById('google-map-wrapper').classList.remove('hidden');
+    function compressImageToBase64(file, maxWidth = 1024, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg'
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    async function parseItineraryWithAI() {
-      const rawText = document.getElementById('itinerary-input').value.trim();
-      if (!rawText) {
-        showToast('請先輸入或貼上您的旅遊行程文字！', 'warning');
-        return;
-      }
-
-      const btn = document.getElementById('btn-parse-itinerary');
-      const originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>AI 解析座標中...</span>`;
-
-      try {
-        const prompt = `你是一位精準的旅遊行程資料解析專家。請將以下使用者的旅遊行程文字轉換成純 JSON 陣列。
-每個地點物件必須包含以下欄位：
-- "day": 數字 (例如 1, 2, 3；若未標明則推斷或設為 1)
-- "time": 字串 (例如 "10:00"，若無則填 "彈性")
-- "name": 字串 (地點名稱，請保留清楚可搜尋的名稱)
-- "category": 字串，只能是 "food" (餐廳/咖啡/美食), "sight" (景點/博物館/公園), "transit" (車站/機場/交通), 或 "other"
-- "notes": 字串 (簡短備註或必看/必吃亮點，繁體中文)
-- "lat": 數字 (該地點真實且精準的緯度 Latitude)
-- "lng": 數字 (該地點真實且精準的經度 Longitude)
-
-使用者行程文字：
-${rawText}`;
-
-        const jsonStr = await callGeminiAPI({
-          prompt,
-          responseMimeType: 'application/json'
-        });
-
-        const parsed = JSON.parse(jsonStr);
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw new Error('無法從文字中解析出有效景點');
-        }
-
-        state.itinerary = parsed;
-        state.selectedDay = 'ALL';
-        localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(state.itinerary));
-
-        renderDayFilters();
-        renderItineraryUI();
-        showToast(`成功解析 ${parsed.length} 個行程地點並已離線保存！`, 'success');
-      } catch (err) {
-        if (err.message !== 'MISSING_API_KEY') {
-          showToast(`解析失敗：${err.message}`, 'error');
-        }
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-      }
+    function loadSampleItinerary() {
+      document.getElementById('itineraryText').value =
+        'Day 1: 09:30 聖家族教堂, 12:30 La Barra de Cañabota 吃海鮮, 16:00 奎爾公園\nDay 2: 10:00 巴特婁之家, 15:00 哥德區散步';
+      state.stops = [
+        { day: 'Day 1', time: '09:30', name: '聖家族教堂 (Sagrada Família)', category: '景點', lat: 41.4036, lng: 2.1744, note: '建議提前預約登塔時段' },
+        { day: 'Day 1', time: '12:30', name: 'La Barra de Cañabota', category: '美食', lat: 41.3960, lng: 2.1850, note: '新鮮海鮮吧台座位' },
+        { day: 'Day 1', time: '16:00', name: '奎爾公園 (Park Güell)', category: '景點', lat: 41.4145, lng: 2.1527, note: '俯瞰市區與馬賽克長椅' },
+        { day: 'Day 2', time: '10:00', name: '巴特婁之家 (Casa Batlló)', category: '景點', lat: 41.3917, lng: 2.1649, note: '格拉西亞大道現代主義建築' },
+        { day: 'Day 2', time: '15:00', name: '哥德區 (Barri Gòtic)', category: '景點', lat: 41.3833, lng: 2.1761, note: '老城巷弄與主教座堂周邊' }
+      ];
+      state.selectedDay = 'ALL';
+      saveStateToStorage();
+      renderDayFilters();
+      renderStopList();
+      initOrRefreshMap();
+      document.getElementById('mapStatus').textContent = `已載入 ${state.stops.length} 個範例行程點位`;
     }
 
     function exportItineraryJson() {
-      if (!state.itinerary || state.itinerary.length === 0) {
-        showToast('目前沒有可匯出的行程資料！', 'warning');
+      if (!state.stops.length) {
+        alert('目前沒有可匯出的行程點位。');
         return;
       }
-      const dataStr = JSON.stringify(state.itinerary, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        rawText: document.getElementById('itineraryText').value || '',
+        stops: state.stops
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `travel-itinerary-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
+      a.download = 'trip-itinerary.json';
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('行程 JSON 檔案已下載，可直接傳給旅伴匯入！', 'success');
     }
 
     function importItineraryJson(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      event.target.value = '';
-
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed) || parsed.length === 0) {
-            throw new Error('JSON 格式不正確');
+          const stops = Array.isArray(parsed) ? parsed : parsed.stops;
+          if (!Array.isArray(stops) || !stops.length) {
+            throw new Error('JSON 檔案中沒有有效的行程 stops 資料。');
           }
-          state.itinerary = parsed;
+          state.stops = stops;
           state.selectedDay = 'ALL';
-          localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(state.itinerary));
+          if (parsed.rawText) {
+            document.getElementById('itineraryText').value = parsed.rawText;
+          }
+          saveStateToStorage();
           renderDayFilters();
-          renderItineraryUI();
-          showToast(`成功匯入 ${parsed.length} 個旅伴分享的行程地點！`, 'success');
+          renderStopList();
+          initOrRefreshMap();
+          document.getElementById('mapStatus').textContent = `已匯入 ${state.stops.length} 個共享行程點位`;
+          alert('行程 JSON 匯入成功！');
         } catch (err) {
-          showToast('匯入失敗：請確認檔案為正確的行程 JSON 檔', 'error');
+          alert('匯入失敗：' + err.message);
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
     }
 
-    function loadSampleItinerary() {
-      state.itinerary = [
-        { day: 1, time: '10:00', name: '聖家族教堂 (Sagrada Família)', category: 'sight', notes: '高第未完成的建築傑作，建議提前預約登塔', lat: 41.4036, lng: 2.1744 },
-        { day: 1, time: '13:30', name: 'Ciutat Comtal', category: 'food', notes: '超人氣排隊 Tapas 名店，必點鵝肝牛排與蜂蜜鱈魚', lat: 41.3888, lng: 2.1667 },
-        { day: 1, time: '16:00', name: '奎爾公園 (Park Güell)', category: 'sight', notes: '馬賽克蜥蜴噴泉與俯瞰巴塞隆納市景的絕佳位置', lat: 41.4145, lng: 2.1527 },
-        { day: 2, time: '09:30', name: '巴特略之家 (Casa Batlló)', category: 'sight', notes: '以海洋與龍為靈感的奇幻建築，語音導覽非常精彩', lat: 41.3917, lng: 2.1649 },
-        { day: 2, time: '12:30', name: '波蓋利亞市場 (Mercat de la Boqueria)', category: 'food', notes: '蘭布拉大道旁百年市場，現切伊比利火腿與新鮮果汁', lat: 41.3817, lng: 2.1716 },
-        { day: 2, time: '15:30', name: '巴塞隆納主教座堂 (哥德區)', category: 'sight', notes: '穿梭中世紀石板巷弄，感受老城區氛圍', lat: 41.3840, lng: 2.1762 }
-      ];
-      state.selectedDay = 'ALL';
-      localStorage.setItem(STORAGE_KEYS.ITINERARY, JSON.stringify(state.itinerary));
-      renderDayFilters();
-      renderItineraryUI();
-      showToast('已載入巴塞隆納 2 日範例行程！', 'success');
+    async function parseItineraryWithAI() {
+      const text = document.getElementById('itineraryText').value.trim();
+      if (!text) {
+        alert('請先輸入或貼上行程文字。');
+        return;
+      }
+      const btn = document.getElementById('parseBtn');
+      const status = document.getElementById('mapStatus');
+      try {
+        btn.disabled = true;
+        btn.textContent = '解析中...';
+        status.textContent = '正在請 Gemini 解析行程與座標...';
+
+        const prompt = `請將以下旅遊行程解析為 JSON 陣列，每個元素包含：
+- "day": 字串，例如 "Day 1"
+- "time": 字串，例如 "09:30"（若無則留空字串）
+- "name": 地點名稱
+- "category": "景點" 或 "美食" 或 "交通" 或 "住宿"
+- "lat": 數字（該地點的大致緯度）
+- "lng": 數字（該地點的大致經度）
+- "note": 簡短備註（若無則留空字串）
+
+行程內容：
+${text}`;
+
+        const raw = await callGemini([{ text: prompt }], '你是精準的旅遊行程結構化助手，只輸出合法 JSON 陣列。', 'application/json');
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('未解析出任何行程點位');
+
+        state.stops = parsed;
+        state.selectedDay = 'ALL';
+        saveStateToStorage();
+        renderDayFilters();
+        renderStopList();
+        initOrRefreshMap();
+        status.textContent = `已完成解析，共 ${state.stops.length} 個地點（已存至本機快取）`;
+      } catch (err) {
+        status.textContent = '解析失敗：' + err.message;
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '解析並標記到地圖';
+      }
     }
 
     function renderDayFilters() {
-      const bar = document.getElementById('day-filter-bar');
-      const days = [...new Set(state.itinerary.map(item => item.day))].sort((a, b) => a - b);
-
-      let html = `
-        <button onclick="selectDayFilter('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${state.selectedDay === 'ALL' ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-600 border border-sand-200 hover:bg-sand-100'}">
-          全部行程 (${state.itinerary.length})
-        </button>
-      `;
-
-      days.forEach((day) => {
-        const count = state.itinerary.filter(i => i.day === day).length;
-        const isSelected = state.selectedDay === day;
-        const dotColor = DAY_COLORS[(day - 1) % DAY_COLORS.length];
-        html += `
-          <button onclick="selectDayFilter(${day})" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${isSelected ? 'bg-brand-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-sand-200 hover:bg-sand-100'}">
-            <span class="w-2 h-2 rounded-full" style="background-color: ${isSelected ? '#ffffff' : dotColor}"></span>
-            Day ${day} (${count})
-          </button>
-        `;
-      });
-
-      bar.innerHTML = html;
-    }
-
-    function selectDayFilter(day) {
-      state.selectedDay = day;
-      closePlaceCard();
-      renderDayFilters();
-      renderItineraryUI();
-    }
-
-    function getFilteredItinerary() {
-      if (state.selectedDay === 'ALL') return state.itinerary;
-      return state.itinerary.filter(item => item.day === state.selectedDay);
-    }
-
-    function renderItineraryUI() {
-      const items = getFilteredItinerary();
-      document.getElementById('itinerary-count').textContent = `共 ${items.length} 個地點`;
-
-      const listEl = document.getElementById('itinerary-list');
-      if (items.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-300 text-slate-400 text-xs">
-            尚未匯入任何行程，請點擊上方貼上行程或載入範例體驗。
-          </div>
-        `;
-      } else {
-        const catMap = {
-          food: { icon: '🍴', label: '美食', bg: 'bg-amber-50 text-amber-700' },
-          sight: { icon: '🏛️', label: '景點', bg: 'bg-teal-50 text-teal-700' },
-          transit: { icon: '🚆', label: '交通', bg: 'bg-blue-50 text-blue-700' },
-          other: { icon: '📌', label: '其他', bg: 'bg-slate-100 text-slate-700' }
-        };
-
-        listEl.innerHTML = items.map((item, index) => {
-          const cat = catMap[item.category] || catMap.other;
-          const dayColor = DAY_COLORS[(item.day - 1) % DAY_COLORS.length];
-          return `
-            <div onclick="focusOnPlace(${index})" class="bg-white rounded-2xl p-3.5 shadow-sm border border-sand-200 hover:border-brand-500 active:scale-[0.99] transition cursor-pointer flex items-center justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <div class="w-7 h-7 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${dayColor}">
-                  ${index + 1}
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[11px] font-bold text-slate-500">Day ${item.day} · ${item.time}</span>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${cat.bg}">${cat.icon} ${cat.label}</span>
-                  </div>
-                  <h4 class="text-sm font-bold text-slate-800 mt-0.5">${item.name}</h4>
-                  ${item.notes ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${item.notes}</p>` : ''}
-                </div>
-              </div>
-              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-          `;
-        }).join('');
+      const bar = document.getElementById('dayFilterBar');
+      if (!state.stops.length) {
+        bar.innerHTML = '';
+        return;
       }
+      const days = ['ALL', ...Array.from(new Set(state.stops.map(s => s.day || '未分天')))];
+      bar.innerHTML = days.map(d => {
+        const active = state.selectedDay === d;
+        const label = d === 'ALL' ? `全部 (${state.stops.length})` : d;
+        return `<button onclick="selectDay('${d.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            active ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-300'
+          }">${label}</button>`;
+      }).join('');
+    }
 
+    function selectDay(day) {
+      state.selectedDay = day;
+      renderDayFilters();
+      renderStopList();
       renderMapMarkers();
     }
 
+    function getFilteredStops() {
+      if (state.selectedDay === 'ALL') return state.stops;
+      return state.stops.filter(s => (s.day || '未分天') === state.selectedDay);
+    }
+
+    function renderStopList() {
+      const container = document.getElementById('stopList');
+      const list = getFilteredStops();
+      if (!list.length) {
+        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6">尚無顯示的行程地點</div>';
+        return;
+      }
+      container.innerHTML = list.map((s, idx) => {
+        const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.name)}&travelmode=walking`;
+        return `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="bg-slate-900 text-white px-2 py-0.5 rounded-md font-semibold">${s.day || '行程'}</span>
+                ${s.time ? `<span class="text-slate-500 font-medium">${s.time}</span>` : ''}
+                <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${s.category || '景點'}</span>
+              </div>
+              <div class="font-bold text-sm text-slate-900">${idx + 1}. ${s.name}</div>
+              ${s.note ? `<div class="text-xs text-slate-500">${s.note}</div>` : ''}
+            </div>
+            <a href="${navUrl}" target="_blank" rel="noopener"
+              class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
+              導航
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initOrRefreshMap() {
+      const gmapsKey = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY) || '';
+      if (gmapsKey) {
+        document.getElementById('googleMapFallbackNote').textContent = '已啟用 Google Maps JavaScript API 模式；點擊地點可開啟 Google Maps 導航。';
+        loadGoogleMapsScript(gmapsKey, () => renderMapMarkers());
+      } else {
+        document.getElementById('googleMapFallbackNote').textContent = '目前使用免費 OpenStreetMap 顯示圖釘；點擊地點可一鍵開啟手機 Google Maps 導航。';
+        initLeafletIfNeeded();
+        renderMapMarkers();
+      }
+    }
+
+    function initLeafletIfNeeded() {
+      if (!leafletMap) {
+        leafletMap = L.map('map').setView([41.3851, 2.1734], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(leafletMap);
+        leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+      }
+      leafletMap.invalidateSize();
+    }
+
+    function loadGoogleMapsScript(key, callback) {
+      if (window.google && window.google.maps) {
+        callback();
+        return;
+      }
+      if (document.getElementById('gmaps-sdk-script')) {
+        window.__onGmapsReady = callback;
+        return;
+      }
+      window.__onGmapsReady = callback;
+      const script = document.createElement('script');
+      script.id = 'gmaps-sdk-script';
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=__onGmapsReady`;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
     function renderMapMarkers() {
-      const items = getFilteredItinerary();
+      const list = getFilteredStops().filter(s => typeof s.lat === 'number' && typeof s.lng === 'number');
+      const gmapsKey = localStorage.getItem(STORAGE_KEYS.GMAPS_KEY) || '';
 
-      if (osmMap && osmLayerGroup) {
-        osmLayerGroup.clearLayers();
-        if (items.length > 0) {
-          const latLngs = [];
-          items.forEach((item, idx) => {
-            if (typeof item.lat === 'number' && typeof item.lng === 'number') {
-              const pos = [item.lat, item.lng];
-              latLngs.push(pos);
-              const dayColor = DAY_COLORS[(item.day - 1) % DAY_COLORS.length];
-              const markerHtml = `<div style="background:${dayColor};color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${idx + 1}</div>`;
-              const icon = L.divIcon({ html: markerHtml, className: '', iconSize: [26, 26], iconAnchor: [13, 13] });
-              const marker = L.marker(pos, { icon }).addTo(osmLayerGroup);
-              marker.on('click', () => openPlaceCard(item));
-            }
+      if (gmapsKey && window.google && window.google.maps) {
+        if (!gmapInstance) {
+          gmapInstance = new google.maps.Map(document.getElementById('map'), {
+            center: list.length ? { lat: list[0].lat, lng: list[0].lng } : { lat: 41.3851, lng: 2.1734 },
+            zoom: 13
           });
-
-          if (latLngs.length > 1) {
-            L.polyline(latLngs, { color: '#0f766e', weight: 3, opacity: 0.7, dashArray: '6, 6' }).addTo(osmLayerGroup);
-          }
-          if (latLngs.length > 0) {
-            osmMap.fitBounds(L.latLngBounds(latLngs), { padding: [40, 40], maxZoom: 15 });
-          }
         }
-      }
+        gmapMarkers.forEach(m => m.setMap(null));
+        gmapMarkers = [];
+        if (gmapPolyline) gmapPolyline.setMap(null);
 
-      if (googleMapsLoaded && googleMap) {
-        googleMarkers.forEach(m => m.setMap(null));
-        googleMarkers = [];
-        if (googlePolyline) {
-          googlePolyline.setMap(null);
-          googlePolyline = null;
-        }
-
-        if (items.length > 0) {
+        if (list.length) {
           const bounds = new google.maps.LatLngBounds();
-          const pathCoords = [];
-
-          items.forEach((item, idx) => {
-            if (typeof item.lat === 'number' && typeof item.lng === 'number') {
-              const pos = { lat: item.lat, lng: item.lng };
-              pathCoords.push(pos);
-              bounds.extend(pos);
-
-              const marker = new google.maps.Marker({
-                position: pos,
-                map: googleMap,
-                label: { text: `${idx + 1}`, color: 'white', fontWeight: 'bold', fontSize: '12px' },
-                title: item.name
-              });
-              marker.addListener('click', () => openPlaceCard(item));
-              googleMarkers.push(marker);
-            }
-          });
-
-          if (pathCoords.length > 1) {
-            googlePolyline = new google.maps.Polyline({
-              path: pathCoords,
-              geodesic: true,
-              strokeColor: '#0d9488',
-              strokeOpacity: 0.8,
-              strokeWeight: 3
+          const path = [];
+          list.forEach((s, idx) => {
+            const pos = { lat: s.lat, lng: s.lng };
+            path.push(pos);
+            bounds.extend(pos);
+            const marker = new google.maps.Marker({
+              position: pos,
+              map: gmapInstance,
+              label: String(idx + 1),
+              title: s.name
             });
-            googlePolyline.setMap(googleMap);
-          }
-
-          googleMap.fitBounds(bounds);
+            const info = new google.maps.InfoWindow({
+              content: `<div style="font-size:13px;"><strong>${s.day || ''} ${s.time || ''}</strong><br/>${s.name}</div>`
+            });
+            marker.addListener('click', () => info.open(gmapInstance, marker));
+            gmapMarkers.push(marker);
+          });
+          gmapPolyline = new google.maps.Polyline({
+            path,
+            geodesic: true,
+            strokeColor: '#0f172a',
+            strokeOpacity: 0.7,
+            strokeWeight: 3,
+            map: gmapInstance
+          });
+          gmapInstance.fitBounds(bounds);
         }
+        return;
       }
-    }
 
-    function focusOnPlace(index) {
-      const items = getFilteredItinerary();
-      const item = items[index];
-      if (!item) return;
-
-      openPlaceCard(item);
-      if (typeof item.lat === 'number' && typeof item.lng === 'number') {
-        if (googleMapsLoaded && googleMap) {
-          googleMap.panTo({ lat: item.lat, lng: item.lng });
-          googleMap.setZoom(16);
-        } else if (osmMap) {
-          osmMap.setView([item.lat, item.lng], 16, { animate: true });
-        }
-      }
-    }
-
-    function openPlaceCard(item) {
-      const catNames = { food: '美食餐廳', sight: '觀光景點', transit: '交通樞紐', other: '行程地點' };
-      document.getElementById('card-day-badge').textContent = `Day ${item.day}`;
-      document.getElementById('card-time').textContent = item.time;
-      document.getElementById('card-category').textContent = catNames[item.category] || '地點';
-      document.getElementById('card-title').textContent = item.name;
-      document.getElementById('card-notes').textContent = item.notes || '點擊下方按鈕直接開啟 Google Maps 進行導航。';
-
-      const query = (typeof item.lat === 'number' && typeof item.lng === 'number')
-        ? `${item.lat},${item.lng}`
-        : encodeURIComponent(item.name);
-      document.getElementById('card-nav-link').href = `https://www.google.com/maps/search/?api=1&query=${query}`;
-
-      const card = document.getElementById('selected-place-card');
-      card.classList.remove('hidden');
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function closePlaceCard() {
-      document.getElementById('selected-place-card').classList.add('hidden');
-    }
-
-    // ==================== 功能 2：菜單翻譯與點餐卡 ====================
-    async function handleMenuImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      event.target.value = '';
-
-      const loadingEl = document.getElementById('menu-loading');
-      loadingEl.classList.remove('hidden');
-
-      try {
-        const { base64Data } = await compressImageToBase64(file, 1024, 0.7);
-        const prompt = `你是一位精通多國料理的旅遊美食翻譯官。請辨識這張餐廳菜單照片中的所有菜色，並回傳純 JSON 物件。
-JSON 格式要求如下：
-{
-  "language": "偵測到的菜單原始語言（繁體中文名稱，例如：西班牙文、法文、義大利文、日文）",
-  "greeting": "用該菜單當地語言寫一句禮貌的點餐開場白（例如西班牙文：¡Hola! Quisiera pedir esto, por favor:）",
-  "items": [
-    {
-      "original_name": "菜單上的原文菜名（務必準確保留原文，方便給店員看）",
-      "translated_name": "自然道地的繁體中文菜名",
-      "price": "價格字串（例如 €12.50，若無則填空字串）",
-      "description": "簡短食材、烹調方式或口味說明（繁體中文，15~30字內）",
-      "category": "分類（例如：前菜、主餐、甜點、飲品）"
-    }
-  ]
-}`;
-
-        const jsonStr = await callGeminiAPI({
-          prompt,
-          base64Image: base64Data,
-          responseMimeType: 'application/json'
+      initLeafletIfNeeded();
+      leafletLayerGroup.clearLayers();
+      if (list.length) {
+        const latLngs = list.map(s => [s.lat, s.lng]);
+        list.forEach((s, idx) => {
+          const marker = L.marker([s.lat, s.lng]).addTo(leafletLayerGroup);
+          marker.bindPopup(`<b>${idx + 1}. ${s.name}</b><br/>${s.day || ''} ${s.time || ''}<br/>${s.note || ''}`);
         });
-
-        const parsed = JSON.parse(jsonStr);
-        if (!parsed.items || !Array.isArray(parsed.items)) {
-          throw new Error('無法從圖片辨識出菜色清單');
-        }
-
-        state.menuData = {
-          language: parsed.language || '當地語言',
-          greeting: parsed.greeting || 'Hello! I would like to order these items, please:',
-          items: parsed.items.map(item => ({ ...item, qty: 0 }))
-        };
-
-        localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menuData));
-        renderMenuUI();
-        showToast(`成功翻譯 ${state.menuData.items.length} 道菜色，已存為離線點餐清單！`, 'success');
-      } catch (err) {
-        if (err.message !== 'MISSING_API_KEY') {
-          showToast(`菜單翻譯失敗：${err.message}`, 'error');
-        }
-      } finally {
-        loadingEl.classList.add('hidden');
+        L.polyline(latLngs, { color: '#0f172a', weight: 3, opacity: 0.75 }).addTo(leafletLayerGroup);
+        leafletMap.fitBounds(latLngs, { padding: [30, 30] });
       }
     }
 
     function loadSampleMenu() {
-      state.menuData = {
-        language: '西班牙文',
-        greeting: '¡Hola! Quisiera pedir esto, por favor:',
-        items: [
-          { original_name: 'Patatas Bravas', translated_name: '西班牙辣味薯塊', price: '€6.50', description: '酥炸馬鈴薯塊搭配微辣番茄醬與蒜味美乃滋，經典下酒菜', category: 'Tapas 前菜', qty: 1 },
-          { original_name: 'Gambas al Ajillo', translated_name: '蒜香橄欖油煎蝦', price: '€13.80', description: '新鮮去殼大蝦以大量蒜片、乾辣椒與初榨橄欖油熱煎', category: 'Tapas 前菜', qty: 1 },
-          { original_name: 'Paella de Mariscos', translated_name: '傳統西班牙海鮮燉飯', price: '€18.50', description: '番紅花高湯慢燉米飯，鋪滿淡菜、大蝦與花枝（略帶米心口感）', category: '主餐', qty: 0 },
-          { original_name: 'Pulpo a la Gallega', translated_name: '加利西亞風水煮章魚', price: '€16.00', description: '軟嫩章魚切片撒上煙燻紅椒粉與海鹽，底部鋪水煮馬鈴薯', category: '主餐', qty: 0 },
-          { original_name: 'Sangría de Vino Tinto', translated_name: '經典紅酒水果調酒', price: '€5.50', description: '紅酒加入柳橙、檸檬與肉桂浸泡，清爽微甜', category: '飲品', qty: 2 }
-        ]
-      };
-      localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menuData));
-      renderMenuUI();
-      showToast('已載入西班牙 Tapas 範例菜單！', 'success');
+      state.menuItems = [
+        { originalName: 'Gambas al Ajillo', translatedName: '蒜香橄欖油蝦', description: '西班牙經典熱前菜，蝦仁搭配蒜片與微辣橄欖油', price: '€14.50', qty: 1 },
+        { originalName: 'Pulpo a la Gallega', translatedName: '加利西亞章魚佐甜椒粉', description: '水煮章魚切片鋪在馬鈴薯上，撒上煙燻紅椒粉與海鹽', price: '€18.00', qty: 0 },
+        { originalName: 'Tortilla Española', translatedName: '西班牙馬鈴薯烘蛋', description: '雞蛋、馬鈴薯與洋蔥慢煎而成的厚實烘蛋', price: '€9.50', qty: 0 }
+      ];
+      saveStateToStorage();
+      renderMenuItems();
+      document.getElementById('menuStatus').textContent = '已載入範例菜單，可直接勾選份數測試點餐卡';
     }
 
-    function updateMenuItemQty(index, delta) {
-      const item = state.menuData.items[index];
-      if (!item) return;
-      item.qty = Math.max(0, (item.qty || 0) + delta);
-      localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menuData));
-      renderMenuUI();
+    async function handleMenuImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('menuStatus');
+      try {
+        status.textContent = '正在壓縮圖片並請 Gemini 翻譯菜單...';
+        const { dataUrl, base64, mimeType } = await compressImageToBase64(file, 1024, 0.7);
+        document.getElementById('menuPreviewImg').src = dataUrl;
+        document.getElementById('menuPreviewBox').classList.remove('hidden');
+
+        const prompt = `請辨識這張菜單上的菜色，並回傳 JSON 陣列，每道菜包含：
+- "originalName": 菜單上的原文菜名
+- "translatedName": 繁體中文翻譯
+- "description": 簡短食材或烹調說明（約 15-25 字）
+- "price": 價格字串（若無標示則留空字串）
+- "qty": 預設 0`;
+
+        const raw = await callGemini([
+          { inlineData: { mimeType, data: base64 } },
+          { text: prompt }
+        ], '你是專業的餐廳菜單翻譯助手，只輸出合法 JSON 陣列。', 'application/json');
+
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items) || !items.length) throw new Error('未能辨識出菜單項目');
+
+        state.menuItems = items.map(item => ({ ...item, qty: Number(item.qty) || 0 }));
+        saveStateToStorage();
+        renderMenuItems();
+        status.textContent = `辨識完成，共 ${state.menuItems.length} 道菜（已離線快取）`;
+      } catch (err) {
+        status.textContent = '菜單辨識失敗：' + err.message;
+        alert(err.message);
+      } finally {
+        event.target.value = '';
+      }
     }
 
-    function clearMenuQuantities() {
-      state.menuData.items.forEach(item => item.qty = 0);
-      localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menuData));
-      renderMenuUI();
-      showToast('已清空已選取數量');
-    }
-
-    function renderMenuUI() {
-      const listEl = document.getElementById('menu-list');
-      const toolbar = document.getElementById('menu-toolbar');
-      const items = state.menuData.items || [];
-
-      if (items.length === 0) {
-        toolbar.classList.add('hidden');
-        listEl.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-300 text-slate-400 text-xs">
-            拍攝菜單或從相簿選擇菜單照片後，這裡會出現中文翻譯與食材簡介，勾選後即可一鍵生成給店員看的點餐卡。
-          </div>
-        `;
-        updateOrderStickyBar();
+    function renderMenuItems() {
+      const container = document.getElementById('menuItemsContainer');
+      const orderBar = document.getElementById('orderBar');
+      if (!state.menuItems.length) {
+        container.innerHTML = '';
+        orderBar.classList.add('hidden');
         return;
       }
 
-      toolbar.classList.remove('hidden');
-      document.getElementById('menu-detected-lang').textContent = state.menuData.language;
-
-      listEl.innerHTML = items.map((item, idx) => {
-        const isSelected = (item.qty || 0) > 0;
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border transition ${isSelected ? 'border-amber-500 ring-1 ring-amber-400 bg-amber-50/20' : 'border-sand-200'}">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.category || '菜色'}</span>
-                  ${item.price ? `<span class="text-xs font-bold text-brand-700">${item.price}</span>` : ''}
-                </div>
-                <h3 class="text-base font-bold text-slate-900 mt-1">${item.translated_name}</h3>
-                <p class="text-xs font-medium text-slate-500">${item.original_name}</p>
-                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.description || ''}</p>
-              </div>
-
-              <!-- 數量加減控制器 -->
-              <div class="flex items-center gap-2 bg-sand-100 p-1 rounded-xl shrink-0 self-center">
-                <button onclick="updateMenuItemQty(${idx}, -1)" class="w-9 h-9 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50 active:scale-90 transition flex items-center justify-center">
-                  -
-                </button>
-                <span class="w-6 text-center text-sm font-bold ${isSelected ? 'text-amber-600' : 'text-slate-700'}">${item.qty || 0}</span>
-                <button onclick="updateMenuItemQty(${idx}, 1)" class="w-9 h-9 rounded-lg bg-brand-700 text-white font-bold shadow-sm hover:bg-brand-800 active:scale-90 transition flex items-center justify-center">
-                  +
-                </button>
-              </div>
-            </div>
+      container.innerHTML = state.menuItems.map((item, idx) => `
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="font-bold text-sm text-slate-900">${item.translatedName || item.originalName}</div>
+            <div class="text-xs font-medium text-blue-700">${item.originalName} ${item.price ? `<span class="text-slate-500 ml-1">· ${item.price}</span>` : ''}</div>
+            ${item.description ? `<div class="text-xs text-slate-500">${item.description}</div>` : ''}
           </div>
-        `;
-      }).join('');
-
-      updateOrderStickyBar();
-    }
-
-    function updateOrderStickyBar() {
-      const bar = document.getElementById('order-sticky-bar');
-      if (state.activeTab !== 'menu') {
-        bar.classList.add('hidden');
-        return;
-      }
-      const totalCount = (state.menuData.items || []).reduce((sum, item) => sum + (item.qty || 0), 0);
-      if (totalCount > 0) {
-        document.getElementById('total-selected-count').textContent = totalCount;
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
-    }
-
-    function calculateEstimatedTotal(selectedItems) {
-      let totalVal = 0;
-      let currencySymbol = '';
-      let validPriceCount = 0;
-
-      selectedItems.forEach(item => {
-        if (!item.price) return;
-        const symbolMatch = item.price.match(/[^\d.,\s]+/);
-        if (symbolMatch && !currencySymbol) currencySymbol = symbolMatch[0];
-        const numMatch = item.price.replace(',', '.').match(/[\d]+(\.[\d]+)?/);
-        if (numMatch) {
-          totalVal += parseFloat(numMatch[0]) * item.qty;
-          validPriceCount++;
-        }
-      });
-
-      if (validPriceCount === 0) return '';
-      return ` · 約 ${currencySymbol}${totalVal.toFixed(2)}`;
-    }
-
-    function openOrderCardModal() {
-      const selectedItems = (state.menuData.items || []).filter(item => (item.qty || 0) > 0);
-      if (selectedItems.length === 0) {
-        showToast('請先選擇至少一道餐點！', 'warning');
-        return;
-      }
-
-      document.getElementById('order-card-greeting').textContent = state.menuData.greeting || 'Hello! I would like to order these items, please:';
-      const totalQty = selectedItems.reduce((sum, i) => sum + i.qty, 0);
-      const estTotal = calculateEstimatedTotal(selectedItems);
-      document.getElementById('order-card-total').textContent = `${totalQty} 份${estTotal}`;
-
-      const container = document.getElementById('order-card-items');
-      container.innerHTML = selectedItems.map(item => `
-        <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4">
-          <div class="flex-1">
-            <p class="text-xl sm:text-2xl font-black text-white leading-snug">${item.original_name}</p>
-            <p class="text-sm text-slate-400 mt-1">${item.translated_name} ${item.price ? `(${item.price})` : ''}</p>
-          </div>
-          <div class="bg-amber-400 text-slate-950 font-black text-2xl sm:text-3xl px-4 py-2 rounded-xl shrink-0 shadow">
-            × ${item.qty}
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="changeDishQty(${idx}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+            <span class="w-6 text-center font-bold text-sm">${item.qty || 0}</span>
+            <button onclick="changeDishQty(${idx}, 1)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 font-bold text-white">+</button>
           </div>
         </div>
       `).join('');
 
-      document.getElementById('order-card-modal').classList.remove('hidden');
+      const totalQty = state.menuItems.reduce((sum, i) => sum + (i.qty || 0), 0);
+      document.getElementById('selectedCountText').textContent = `${totalQty} 份`;
+      orderBar.classList.toggle('hidden', totalQty === 0);
     }
 
-    function closeOrderCardModal() {
-      document.getElementById('order-card-modal').classList.add('hidden');
+    function changeDishQty(index, delta) {
+      const current = state.menuItems[index].qty || 0;
+      state.menuItems[index].qty = Math.max(0, current + delta);
+      saveStateToStorage();
+      renderMenuItems();
     }
 
-    // ==================== 功能 3：景點導覽 ====================
-    function getCurrentGPS() {
-      return new Promise((resolve) => {
-        if (!navigator.geolocation) {
+    function openOrderCard() {
+      const chosen = state.menuItems.filter(i => (i.qty || 0) > 0);
+      if (!chosen.length) return;
+      const content = document.getElementById('orderCardContent');
+      content.innerHTML = `
+        <p class="text-sm text-slate-600">請直接將此畫面出示給服務人員確認餐點與數量：</p>
+        ${chosen.map(item => `
+          <div class="border-2 border-slate-900 rounded-2xl p-4 flex items-center justify-between gap-4 bg-slate-50">
+            <div>
+              <div class="text-2xl font-extrabold text-slate-950 leading-snug">${item.originalName}</div>
+              <div class="text-sm text-slate-600 mt-1">${item.translatedName} ${item.price ? `(${item.price})` : ''}</div>
+            </div>
+            <div class="text-3xl font-black bg-amber-400 text-slate-950 px-4 py-2 rounded-xl shrink-0">
+              &times; ${item.qty}
+            </div>
+          </div>
+        `).join('')}
+      `;
+      const modal = document.getElementById('orderCardModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderCard() {
+      const modal = document.getElementById('orderCardModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getCurrentPositionOptional() {
+      return new Promise(resolve => {
+        if (!document.getElementById('includeGpsCheckbox').checked || !navigator.geolocation) {
           resolve(null);
           return;
         }
         navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          pos => resolve({ lat: pos.coords.latitude.toFixed(5), lng: pos.coords.longitude.toFixed(5) }),
           () => resolve(null),
-          { enableHighAccuracy: true, timeout: 5000 }
+          { timeout: 4000 }
         );
       });
     }
 
-    async function handleSightImageUpload(event) {
+    async function handleGuideImage(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      event.target.value = '';
-
-      stopSpeech();
-      const loadingEl = document.getElementById('guide-loading');
-      const loadingText = document.getElementById('guide-loading-text');
-      loadingEl.classList.remove('hidden');
-
+      const status = document.getElementById('guideStatus');
       try {
-        const useGps = document.getElementById('guide-use-gps').checked;
-        let gpsInfo = '';
+        status.textContent = '正在取得定位並請 Gemini 查詢歷史典故...';
+        const [{ dataUrl, base64, mimeType }, coords] = await Promise.all([
+          compressImageToBase64(file, 1024, 0.7),
+          getCurrentPositionOptional()
+        ]);
 
-        if (useGps) {
-          loadingText.textContent = '正在取得 GPS 座標並壓縮照片...';
-          const coords = await getCurrentGPS();
-          if (coords) {
-            gpsInfo = `\n補充線索：拍攝者目前的 GPS 座標約為 緯度 ${coords.lat.toFixed(5)}, 經度 ${coords.lng.toFixed(5)}，請結合此位置精準判斷建築或藝術品名稱。`;
-          }
-        }
+        document.getElementById('guidePreviewImg').src = dataUrl;
+        document.getElementById('guidePreviewBox').classList.remove('hidden');
 
-        loadingText.textContent = 'AI 導遊正在為您解說歷史典故...';
-        const { base64Data, dataUrl } = await compressImageToBase64(file, 1024, 0.7);
+        const gpsHint = coords ? `\n參考 GPS 座標：緯度 ${coords.lat}，經度 ${coords.lng}` : '';
+        const prompt = `請辨識這張照片中的建築、地標、雕像或藝術品，並用生動親切的旅遊導遊口吻介紹它的名稱、歷史背景與必看亮點（約 150-250 字，使用繁體中文）。${gpsHint}`;
 
-        const prompt = `你是一位博學、風趣且擅長說故事的資深歐洲藝術與歷史隨身導遊。
-請觀察使用者拍下的這張照片，用生動自然的「繁體中文」進行導覽解說。${gpsInfo}
+        const text = await callGemini([
+          { inlineData: { mimeType, data: base64 } },
+          { text: prompt }
+        ], '你是知識淵博又幽默的歐洲隨身導遊，回答簡潔生動、重點清楚。');
 
-請回傳純 JSON 格式：
-{
-  "title": "景點、建築、畫作或雕塑的名稱（附原文名稱）",
-  "summary": "一句話點出它最厲害的地方",
-  "story": "分段詳細講解歷史背景、建築/藝術風格亮點，以及 1 個很少人知道的有趣冷知識（約 200~300 字，口語好聽，適合直接語音朗讀）"
-}`;
+        const firstLine = (text.split('\n')[0] || '景點歷史導覽').replace(/[#*]/g, '').trim().slice(0, 36);
+        document.getElementById('guideTitle').textContent = firstLine;
+        document.getElementById('guideBody').textContent = text;
+        document.getElementById('guideResultCard').classList.remove('hidden');
 
-        const jsonStr = await callGeminiAPI({
-          prompt,
-          base64Image: base64Data,
-          responseMimeType: 'application/json'
+        state.guideHistory.unshift({
+          title: firstLine,
+          body: text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
-
-        const parsed = JSON.parse(jsonStr);
-        const guideRecord = {
-          id: Date.now(),
-          title: parsed.title || '未知景點',
-          summary: parsed.summary || '',
-          story: parsed.story || '',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-
-        displayCurrentGuide(guideRecord, dataUrl);
-
-        state.guideHistory.unshift(guideRecord);
-        if (state.guideHistory.length > 15) state.guideHistory.pop();
-        localStorage.setItem(STORAGE_KEYS.GUIDE_HISTORY, JSON.stringify(state.guideHistory));
+        state.guideHistory = state.guideHistory.slice(0, 8);
+        saveStateToStorage();
         renderGuideHistory();
-
-        showToast('導覽解說完成！點擊「語音朗讀」即可用聽的', 'success');
+        status.textContent = '導覽解說完成（已存至本機紀錄）';
       } catch (err) {
-        if (err.message !== 'MISSING_API_KEY') {
-          showToast(`景點辨識失敗：${err.message}`, 'error');
-        }
+        status.textContent = '導覽失敗：' + err.message;
+        alert(err.message);
       } finally {
-        loadingEl.classList.add('hidden');
+        event.target.value = '';
       }
     }
 
-    function displayCurrentGuide(record, imgUrl = null) {
-      const card = document.getElementById('current-guide-card');
-      const imgEl = document.getElementById('guide-preview-img');
-
-      if (imgUrl) {
-        imgEl.src = imgUrl;
-        imgEl.classList.remove('hidden');
-      } else {
-        imgEl.classList.add('hidden');
+    function speakGuideText() {
+      const text = document.getElementById('guideBody').textContent;
+      if (!text || !('speechSynthesis' in window)) {
+        alert('此裝置不支援瀏覽器語音朗讀。');
+        return;
       }
-
-      document.getElementById('guide-title').textContent = record.title;
-      const formattedParagraphs = record.story
-        .split('\n')
-        .filter(p => p.trim())
-        .map(p => `<p>${p}</p>`)
-        .join('');
-
-      document.getElementById('guide-content').innerHTML = `
-        ${record.summary ? `<p class="font-bold text-indigo-900 bg-indigo-50/70 p-2.5 rounded-xl text-xs">💡 ${record.summary}</p>` : ''}
-        ${formattedParagraphs}
-      `;
-
-      state.currentGuideText = `${record.title}。${record.summary}。${record.story}`;
-      card.classList.remove('hidden');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
     }
 
     function renderGuideHistory() {
-      const listEl = document.getElementById('guide-history-list');
-      if (state.guideHistory.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center border border-dashed border-slate-300 text-slate-400 text-xs">尚無導覽紀錄，拍下眼前的建築或從相簿挑張照片試試看吧！</div>`;
+      const container = document.getElementById('guideHistoryContainer');
+      if (!state.guideHistory.length) {
+        container.innerHTML = '';
         return;
       }
-
-      listEl.innerHTML = state.guideHistory.map((item, idx) => `
-        <div onclick="loadGuideFromHistory(${idx})" class="bg-white rounded-2xl p-3.5 shadow-sm border border-sand-200 hover:border-indigo-400 cursor-pointer transition flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] text-slate-400">${item.timestamp}</span>
-              <h4 class="text-sm font-bold text-slate-800">${item.title}</h4>
+      container.innerHTML = `<div class="text-xs font-semibold text-slate-500 px-1">近期導覽紀錄</div>` +
+        state.guideHistory.map(h => `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-900">${h.title}</span>
+              <span class="text-[11px] text-slate-400">${h.time}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${item.summary || item.story}</p>
+            <p class="text-xs text-slate-600 line-clamp-3 whitespace-pre-line">${h.body}</p>
           </div>
-          <span class="text-xs text-indigo-600 font-semibold shrink-0">查看</span>
-        </div>
-      `).join('');
+        `).join('');
     }
 
-    function loadGuideFromHistory(index) {
-      stopSpeech();
-      const record = state.guideHistory[index];
-      if (!record) return;
-      displayCurrentGuide(record, null);
-      document.getElementById('current-guide-card').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function clearGuideHistory() {
-      stopSpeech();
-      state.guideHistory = [];
-      localStorage.removeItem(STORAGE_KEYS.GUIDE_HISTORY);
+    (function initApp() {
+      loadStateFromStorage();
+      renderDayFilters();
+      renderStopList();
+      renderMenuItems();
       renderGuideHistory();
-      document.getElementById('current-guide-card').classList.add('hidden');
-      showToast('已清除導覽歷史紀錄');
-    }
-
-    // ==================== 免費內建語音朗讀 (Web Speech API) ====================
-    function toggleSpeech() {
-      if (!('speechSynthesis' in window)) {
-        showToast('您的瀏覽器不支援語音朗讀功能', 'warning');
-        return;
+      initOrRefreshMap();
+      if (!localStorage.getItem(STORAGE_KEYS.FIRST_VISIT_DONE) && !localStorage.getItem(STORAGE_KEYS.GEMINI_KEY)) {
+        openGuideModal();
       }
-
-      if (state.isSpeaking) {
-        stopSpeech();
-      } else {
-        startSpeech();
-      }
-    }
-
-    function startSpeech() {
-      if (!state.currentGuideText) return;
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(state.currentGuideText);
-      utterance.lang = 'zh-TW';
-      utterance.rate = 1.05;
-
-      utterance.onstart = () => {
-        state.isSpeaking = true;
-        document.getElementById('tts-btn-text').textContent = '停止朗讀';
-        document.getElementById('btn-tts-toggle').classList.add('bg-rose-100', 'text-rose-700');
-        document.getElementById('btn-tts-toggle').classList.remove('bg-indigo-50', 'text-indigo-700');
-      };
-
-      utterance.onend = () => stopSpeech();
-      utterance.onerror = () => stopSpeech();
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function stopSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      state.isSpeaking = false;
-      const btnText = document.getElementById('tts-btn-text');
-      const btn = document.getElementById('btn-tts-toggle');
-      if (btnText && btn) {
-        btnText.textContent = '語音朗讀';
-        btn.classList.remove('bg-rose-100', 'text-rose-700');
-        btn.classList.add('bg-indigo-50', 'text-indigo-700');
-      }
-    }
+    })();
   </script>
 </body>
 </html>
