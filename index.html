@@ -70,25 +70,36 @@
   <!-- 主內容區 -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- 分頁 1：行程地圖 -->
+    <!-- 分頁 1：行程地圖（支援 AI 追加 + 覆蓋 + 單筆卡片微調） -->
     <section id="tab-map" class="space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900">匯入行程自動標記地圖</h2>
+          <h2 class="text-sm font-bold text-slate-900">匯入或追加行程標記地圖</h2>
           <button onclick="loadSampleItinerary()" class="text-xs text-teal-700 font-semibold hover:underline">載入範例行程</button>
         </div>
-        <textarea id="itineraryInput" rows="3" placeholder="貼上文字行程，例如：&#10;Day 1: 10:00 聖家族教堂, 13:30 博蓋利亞市場吃午餐&#10;Day 2: 09:30 奎爾公園, 15:00 巴特略之家" class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
-        <div class="flex gap-2">
-          <button id="parseItineraryBtn" onclick="parseItinerary()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition">
-            ✨ AI 解析並標記地圖
+        <textarea id="itineraryInput" rows="3" placeholder="貼上文字行程（可只輸入想新增的 1~2 個景點）：&#10;Day 1: 10:00 聖家族教堂, 13:30 博蓋利亞市場吃午餐&#10;Day 2: 09:30 奎爾公園, 15:00 巴特略之家" class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+
+        <!-- A. 追加模式 vs 覆蓋全部 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="parseItinerary('append')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+            <span>＋</span> AI 追加行程
           </button>
-          <button onclick="exportItineraryJSON()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700" title="匯出行程 JSON">
-            匯出
+          <button onclick="parseItinerary('replace')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+            <span>✨</span> AI 覆蓋全部
           </button>
-          <label class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer" title="匯入行程 JSON">
-            匯入
-            <input type="file" accept=".json" class="hidden" onchange="importItineraryJSON(event)" />
-          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+          <span id="itineraryCountText" class="text-[11px] text-slate-500 font-medium">目前共 0 個行程點</span>
+          <div class="flex gap-1.5">
+            <button onclick="exportItineraryJSON()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700" title="匯出行程 JSON">
+              匯出 JSON
+            </button>
+            <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer" title="匯入行程 JSON">
+              匯入 JSON
+              <input type="file" accept=".json" class="hidden" onchange="importItineraryJSON(event)" />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -100,7 +111,7 @@
         <div id="map"></div>
       </div>
 
-      <!-- 行程列表 -->
+      <!-- 行程列表（C. 含單筆編輯、刪除、上下調整順序） -->
       <div id="itineraryList" class="space-y-2.5"></div>
     </section>
 
@@ -299,6 +310,61 @@
       <span>匯率換算</span>
     </button>
   </nav>
+
+  <!-- 單筆行程編輯彈窗（C. 單筆微調） -->
+  <div id="editItineraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">✎ 編輯單筆行程</h3>
+        <button onclick="closeEditItineraryModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="editItemIndex" />
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">天數（例如 Day 1）</label>
+          <input id="editItemDay" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">時間（例如 10:30）</label>
+          <input id="editItemTime" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="col-span-2 space-y-1">
+          <label class="text-xs font-bold text-slate-700">地點名稱</label>
+          <input id="editItemName" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">分類</label>
+          <input id="editItemCategory" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs font-bold text-slate-700">備註說明</label>
+        <input id="editItemNote" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold text-slate-500">緯度 (Lat)</label>
+          <input id="editItemLat" type="number" step="any" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold text-slate-500">經度 (Lng)</label>
+          <input id="editItemLng" type="number" step="any" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveEditedItineraryItem()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">儲存變更</button>
+        <button onclick="closeEditItineraryModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">取消</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Google Drive 跨裝置同步彈窗 -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -514,7 +580,6 @@
             googleAccessToken = tokenResponse.access_token;
             googleTokenExpiry = Date.now() + ((tokenResponse.expires_in || 3600) - 60) * 1000;
             updateGoogleSyncUI();
-            // 登入成功後自動嘗試從雲端拉取最新資料
             await pullFromGoogleDrive(true);
           }
         });
@@ -535,12 +600,8 @@
       const statusEl = document.getElementById('syncAccountStatus');
       const lastSync = localStorage.getItem('gdrive_last_sync');
 
-      if (badge) {
-        badge.textContent = isAuthed ? '已連線' : '雲端同步';
-      }
-      if (statusEl) {
-        statusEl.textContent = isAuthed ? '已授權 Google Drive 同步' : '尚未登入';
-      }
+      if (badge) badge.textContent = isAuthed ? '已連線' : '雲端同步';
+      if (statusEl) statusEl.textContent = isAuthed ? '已授權 Google Drive 同步' : '尚未登入';
       if (lastSync && document.getElementById('syncLastTimeText')) {
         document.getElementById('syncLastTimeText').textContent = `最近同步時間：${lastSync}`;
       }
@@ -767,7 +828,7 @@
       });
     }
 
-    // ================= 1. 行程地圖功能 =================
+    // ================= 1. 行程地圖功能（A. 追加模式 + C. 單筆微調） =================
     function initMap() {
       mapInstance = L.map('map').setView([41.3874, 2.1686], 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -775,28 +836,58 @@
       }).addTo(mapInstance);
     }
 
-    async function parseItinerary() {
-      const rawText = document.getElementById('itineraryInput').value.trim();
+    function saveItineraryLocal() {
+      localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
+      renderItinerary();
+    }
+
+    async function parseItinerary(mode = 'append') {
+      const inputEl = document.getElementById('itineraryInput');
+      const rawText = inputEl.value.trim();
       if (!rawText) {
-        showAlert('請先貼上文字行程再按解析');
+        showAlert('請先在輸入框貼上或輸入行程文字');
         return;
       }
+
+      if (mode === 'replace' && itineraryData.length > 0) {
+        const ok = window.confirm(`確定要用新內容「覆蓋全部」現有的 ${itineraryData.length} 個行程點嗎？（若只想加在後面請按取消並點「＋ AI 追加行程」）`);
+        if (!ok) return;
+      }
+
       hideAlert();
-      showLoading('AI 正在解析行程座標...');
+      showLoading(mode === 'append' ? 'AI 正在解析要追加的新行程...' : 'AI 正在重新解析整份行程...');
+
       try {
+        // 提供現有城市／天數脈絡，讓追加單一景點時座標更精準且延續預設 Day
+        const lastItem = itineraryData[itineraryData.length - 1];
+        const contextHint = lastItem
+          ? `\n補充參考：目前既有行程最後一點位於「${lastItem.name}」（座標約 ${lastItem.lat}, ${lastItem.lng}，天數為 ${lastItem.day || 'Day 1'}）；若新文字未寫明國家/城市或天數，請優先參考同一旅遊區域與天數推算。`
+          : '';
+
         const prompt = `你是旅遊行程座標解析助手。請把以下旅遊行程轉換為純 JSON 陣列（不要任何 Markdown 標記或額外文字），每個物件格式如下：
 [{"day":"Day 1","time":"10:00","name":"地點名稱","category":"景點","note":"簡短備註","lat":41.4036,"lng":2.1744}]
-請務必為每個地點推算準確的十進位經緯度 lat 與 lng。行程內容如下：\n${rawText}`;
+請務必為每個地點推算準確的十進位經緯度 lat 與 lng。${contextHint}\n行程內容如下：\n${rawText}`;
 
         const reply = await callGeminiAPI([{ text: prompt }]);
         const parsed = extractJsonFromText(reply);
         if (!Array.isArray(parsed) || parsed.length === 0) {
           throw new Error('無法解析出有效行程地點');
         }
-        itineraryData = parsed;
-        localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
-        selectedDay = 'ALL';
-        renderItinerary();
+
+        if (mode === 'append') {
+          itineraryData = [...itineraryData, ...parsed];
+          // 若目前篩選在特定某一天，自動切回全部或新加入那天讓使用者立刻看到
+          const newDay = parsed[0]?.day;
+          if (selectedDay !== 'ALL' && newDay && selectedDay !== newDay) {
+            selectedDay = newDay;
+          }
+        } else {
+          itineraryData = parsed;
+          selectedDay = 'ALL';
+        }
+
+        inputEl.value = '';
+        saveItineraryLocal();
       } catch (err) {
         showAlert(`行程解析失敗：${err.message}`);
       } finally {
@@ -813,14 +904,18 @@
         { day: 'Day 2', time: '10:00', name: '奎爾公園 Park Güell', category: '景點', note: '高第馬賽克蜥蜴與俯瞰市景', lat: 41.4145, lng: 2.1527 },
         { day: 'Day 2', time: '14:30', name: '巴特略之家 Casa Batlló', category: '景點', note: '格拉西亞大道建築巡禮', lat: 41.3917, lng: 2.1649 }
       ];
-      localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
       selectedDay = 'ALL';
-      renderItinerary();
+      saveItineraryLocal();
     }
 
     function renderItinerary() {
       const filterBar = document.getElementById('dayFilterBar');
       const listEl = document.getElementById('itineraryList');
+      const countTextEl = document.getElementById('itineraryCountText');
+
+      if (countTextEl) {
+        countTextEl.textContent = `目前共 ${itineraryData.length} 個行程點`;
+      }
 
       mapMarkers.forEach(m => mapInstance.removeLayer(m));
       mapMarkers = [];
@@ -831,24 +926,29 @@
 
       if (!itineraryData.length) {
         filterBar.innerHTML = '';
-        listEl.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">尚未匯入行程，可貼上文字或點選「載入範例行程」</p>';
+        listEl.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">尚未匯入行程，可輸入文字按「＋ AI 追加行程」或點選「載入範例行程」</p>';
         return;
       }
 
       const days = ['ALL', ...new Set(itineraryData.map(item => item.day || 'Day 1'))];
+      if (!days.includes(selectedDay)) {
+        selectedDay = 'ALL';
+      }
+
       filterBar.innerHTML = days.map(d => {
         const active = selectedDay === d;
         const label = d === 'ALL' ? '全部天數' : d;
         return `<button onclick="filterDay('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-teal-700 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200'}">${label}</button>`;
       }).join('');
 
-      const filtered = selectedDay === 'ALL'
-        ? itineraryData
-        : itineraryData.filter(item => (item.day || 'Day 1') === selectedDay);
+      // 保留原始全域索引 realIdx，方便單筆編輯／刪除／移動順序
+      const indexedItems = itineraryData
+        .map((item, realIdx) => ({ item, realIdx }))
+        .filter(({ item }) => selectedDay === 'ALL' || (item.day || 'Day 1') === selectedDay);
 
       const latLngs = [];
-      filtered.forEach((item, idx) => {
-        if (typeof item.lat === 'number' && typeof item.lng === 'number') {
+      indexedItems.forEach(({ item }, idx) => {
+        if (typeof item.lat === 'number' && typeof item.lng === 'number' && !Number.isNaN(item.lat) && !Number.isNaN(item.lng)) {
           const pos = [item.lat, item.lng];
           latLngs.push(pos);
           const marker = L.marker(pos).addTo(mapInstance)
@@ -864,24 +964,104 @@
         mapInstance.fitBounds(L.latLngBounds(latLngs), { padding: [35, 35], maxZoom: 15 });
       }
 
-      listEl.innerHTML = filtered.map((item, idx) => {
+      listEl.innerHTML = indexedItems.map(({ item, realIdx }, idx) => {
         const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + ' ' + (item.lat || '') + ',' + (item.lng || ''))}`;
+        const isFirst = realIdx === 0;
+        const isLast = realIdx === itineraryData.length - 1;
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-bold">${item.day || 'Day 1'} ${item.time || ''}</span>
-                <span class="text-[11px] text-slate-400">${item.category || '行程'}</span>
+          <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-bold">${item.day || 'Day 1'} ${item.time || ''}</span>
+                  <span class="text-[11px] text-slate-400">${item.category || '行程'}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 break-words">${idx + 1}. ${item.name}</h3>
+                ${item.note ? `<p class="text-xs text-slate-500 break-words">${item.note}</p>` : ''}
               </div>
-              <h3 class="text-sm font-bold text-slate-900">${idx + 1}. ${item.name}</h3>
-              ${item.note ? `<p class="text-xs text-slate-500">${item.note}</p>` : ''}
+              <a href="${navUrl}" target="_blank" class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 text-xs font-bold">
+                導航 ↗
+              </a>
             </div>
-            <a href="${navUrl}" target="_blank" class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 text-xs font-bold">
-              導航 ↗
-            </a>
+
+            <!-- C. 單筆微調控制列 -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+              <div class="flex items-center gap-1">
+                <button onclick="moveItineraryItem(${realIdx}, -1)" ${isFirst ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往上移">
+                  ↑
+                </button>
+                <button onclick="moveItineraryItem(${realIdx}, 1)" ${isLast ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往下移">
+                  ↓
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openEditItineraryModal(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-teal-800 font-semibold">
+                  ✎ 編輯
+                </button>
+                <button onclick="deleteItineraryItem(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-rose-600 font-semibold">
+                  🗑️ 刪除
+                </button>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function moveItineraryItem(realIdx, direction) {
+      const targetIdx = realIdx + direction;
+      if (targetIdx < 0 || targetIdx >= itineraryData.length) return;
+      const temp = itineraryData[realIdx];
+      itineraryData[realIdx] = itineraryData[targetIdx];
+      itineraryData[targetIdx] = temp;
+      saveItineraryLocal();
+    }
+
+    function deleteItineraryItem(realIdx) {
+      const target = itineraryData[realIdx];
+      if (!target) return;
+      itineraryData.splice(realIdx, 1);
+      saveItineraryLocal();
+    }
+
+    function openEditItineraryModal(realIdx) {
+      const item = itineraryData[realIdx];
+      if (!item) return;
+      document.getElementById('editItemIndex').value = realIdx;
+      document.getElementById('editItemDay').value = item.day || 'Day 1';
+      document.getElementById('editItemTime').value = item.time || '';
+      document.getElementById('editItemName').value = item.name || '';
+      document.getElementById('editItemCategory').value = item.category || '景點';
+      document.getElementById('editItemNote').value = item.note || '';
+      document.getElementById('editItemLat').value = item.lat ?? '';
+      document.getElementById('editItemLng').value = item.lng ?? '';
+      document.getElementById('editItineraryModal').classList.remove('hidden');
+    }
+
+    function closeEditItineraryModal() {
+      document.getElementById('editItineraryModal').classList.add('hidden');
+    }
+
+    function saveEditedItineraryItem() {
+      const idx = parseInt(document.getElementById('editItemIndex').value, 10);
+      if (Number.isNaN(idx) || !itineraryData[idx]) return;
+
+      const latVal = parseFloat(document.getElementById('editItemLat').value);
+      const lngVal = parseFloat(document.getElementById('editItemLng').value);
+
+      itineraryData[idx] = {
+        ...itineraryData[idx],
+        day: document.getElementById('editItemDay').value.trim() || 'Day 1',
+        time: document.getElementById('editItemTime').value.trim(),
+        name: document.getElementById('editItemName').value.trim() || itineraryData[idx].name,
+        category: document.getElementById('editItemCategory').value.trim() || '景點',
+        note: document.getElementById('editItemNote').value.trim(),
+        lat: Number.isNaN(latVal) ? itineraryData[idx].lat : latVal,
+        lng: Number.isNaN(lngVal) ? itineraryData[idx].lng : lngVal
+      };
+
+      closeEditItineraryModal();
+      saveItineraryLocal();
     }
 
     function filterDay(day) {
@@ -912,9 +1092,8 @@
           const data = JSON.parse(e.target.result);
           if (!Array.isArray(data)) throw new Error('JSON 格式不正確');
           itineraryData = data;
-          localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
           selectedDay = 'ALL';
-          renderItinerary();
+          saveItineraryLocal();
           hideAlert();
         } catch (err) {
           showAlert('匯入失敗：請確認選擇的是正確的行程 JSON 檔');
