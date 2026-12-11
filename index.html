@@ -40,13 +40,10 @@
 </head>
 <body class="pb-24 text-slate-800">
 
-  <!-- 左側抽屜遮罩 -->
   <div id="drawerBackdrop" onclick="closeSideDrawer()" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs transition-opacity"></div>
 
-  <!-- Google Auth Platform 風格左側抽屜選單 -->
   <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white shadow-2xl border-r border-slate-200 -translate-x-full transition-transform duration-200 flex flex-col justify-between">
     <div>
-      <!-- 抽屜頂部 -->
       <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-sm shrink-0">旅</div>
@@ -58,24 +55,19 @@
         <button onclick="closeSideDrawer()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <!-- 導覽項目列表 -->
       <div class="py-2 space-y-0.5 text-xs">
         <p class="px-4 pt-2 pb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">功能分頁</p>
         <button onclick="selectDrawerTab('map')" id="drawer-nav-map" class="drawer-nav-active w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
-          <span>🗺️</span>
-          <span>行程地圖與專案</span>
+          <span>🗺️</span><span>行程地圖與專案</span>
         </button>
         <button onclick="selectDrawerTab('menu')" id="drawer-nav-menu" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
-          <span>🍽️</span>
-          <span>菜單翻譯與點餐卡</span>
+          <span>🍽️</span><span>菜單翻譯與點餐卡</span>
         </button>
         <button onclick="selectDrawerTab('guide')" id="drawer-nav-guide" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
-          <span>🏛️</span>
-          <span>策展級深度導覽</span>
+          <span>🏛️</span><span>策展級深度導覽</span>
         </button>
         <button onclick="selectDrawerTab('fx')" id="drawer-nav-fx" class="w-full px-4 py-3 flex items-center gap-3 text-left text-slate-700 hover:bg-slate-50">
-          <span>💱</span>
-          <span>8 幣別即期匯率</span>
+          <span>💱</span><span>8 幣別即期匯率</span>
         </button>
 
         <div class="my-2 border-t border-slate-100"></div>
@@ -91,7 +83,6 @@
       </div>
     </div>
 
-    <!-- 抽屜底部旅遊專案快速清單 -->
     <div class="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2">
       <div class="flex items-center justify-between px-1">
         <span class="text-[11px] font-extrabold text-slate-600">我的旅遊專案</span>
@@ -101,7 +92,6 @@
     </div>
   </aside>
 
-  <!-- 頂部導覽列（含 Google Auth Platform 風格 ☰ 選單鈕） -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0">
       <button onclick="openSideDrawer()" class="w-9 h-9 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0" aria-label="開啟主選單">
@@ -116,35 +106,25 @@
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="openSyncModal()" id="googleSyncBtn" class="px-2.5 py-1.5 rounded-full border border-teal-200 bg-teal-50 hover:bg-teal-100 text-xs font-semibold text-teal-800 flex items-center gap-1">
-        <span>☁️</span>
-        <span id="googleSyncBadge">雲端同步</span>
+        <span>☁️</span><span id="googleSyncBadge">雲端同步</span>
       </button>
       <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1">
-        <span>⚙️</span>
-        <span id="apiKeyBadge">API</span>
+        <span>⚙️</span><span id="apiKeyBadge">API</span>
       </button>
     </div>
   </header>
 
-  <!-- 旅伴開啟分享連結提示條 -->
   <div id="sharedBanner" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-teal-800 text-white text-xs leading-relaxed shadow-md">
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <p class="font-semibold">🔗 旅伴分享行程：<span id="sharedProjectTitle" class="underline"></span></p>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="reloadSharedDriveProject()" id="sharedRefreshBtn" class="hidden px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">
-          🔄 重新整理
-        </button>
-        <button onclick="saveSharedProjectAsNew()" class="px-2.5 py-1 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold">
-          存成我的新專案
-        </button>
-        <button onclick="exitSharedPreview()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">
-          離開
-        </button>
+        <button onclick="reloadSharedDriveProject()" id="sharedRefreshBtn" class="hidden px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">🔄 重新整理</button>
+        <button onclick="saveSharedProjectAsNew()" class="px-2.5 py-1 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold">存成我的新專案</button>
+        <button onclick="exitSharedPreview()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">離開</button>
       </div>
     </div>
   </div>
 
-  <!-- 錯誤／一般提示條 -->
   <div id="alertBox" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-rose-600 text-white text-xs leading-relaxed shadow-md">
     <div class="flex justify-between items-start gap-2">
       <p id="alertText" class="font-medium break-words"></p>
@@ -152,26 +132,15 @@
     </div>
   </div>
 
-  <!-- 主內容區 -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
-
-    <!-- 分頁 1：行程地圖（多趟專案 + AI 追加 + 覆蓋 + 單筆微調 + Google Drive 短分享連結） -->
     <section id="tab-map" class="space-y-4">
-
-      <!-- 旅遊專案切換與管理列 -->
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-slate-700">🧳 目前旅遊專案</span>
           <div class="flex items-center gap-1.5">
-            <button onclick="openNewProjectModal()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">
-              ＋ 新專案
-            </button>
-            <button onclick="renameCurrentProject()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">
-              改名
-            </button>
-            <button onclick="deleteCurrentProject()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50 text-rose-600 text-[11px] font-semibold">
-              刪除
-            </button>
+            <button onclick="openNewProjectModal()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">＋ 新專案</button>
+            <button onclick="renameCurrentProject()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">改名</button>
+            <button onclick="deleteCurrentProject()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50 text-rose-600 text-[11px] font-semibold">刪除</button>
           </div>
         </div>
         <select id="projectSelect" onchange="switchProject(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
@@ -182,88 +151,54 @@
           <h2 class="text-sm font-bold text-slate-900">匯入或追加行程標記地圖</h2>
           <button onclick="loadSampleItinerary()" class="text-xs text-teal-700 font-semibold hover:underline">載入範例行程</button>
         </div>
-        <textarea id="itineraryInput" rows="3" placeholder="貼上文字行程（可只輸入想新增的 1~2 個景點）：&#10;Day 1: 10:00 聖家族教堂, 13:30 博蓋利亞市場吃午餐&#10;Day 2: 09:30 奎爾公園, 15:00 巴特略之家" class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+        <textarea id="itineraryInput" rows="3" placeholder="貼上文字行程：&#10;Day 1: 10:00 聖家族教堂, 13:30 博蓋利亞市場" class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
 
-        <!-- A. 追加模式 vs 覆蓋全部 -->
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="parseItinerary('append')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
-            <span>＋</span> AI 追加行程
-          </button>
-          <button onclick="parseItinerary('replace')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
-            <span>✨</span> AI 覆蓋全部
-          </button>
+          <button onclick="parseItinerary('append')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">＋ AI 追加行程</button>
+          <button onclick="parseItinerary('replace')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">✨ AI 覆蓋全部</button>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 flex-wrap">
           <span id="itineraryCountText" class="text-[11px] text-slate-500 font-medium">目前共 0 個行程點</span>
           <div class="flex gap-1.5 flex-wrap">
-            <button onclick="copyDriveShareShortLink()" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800" title="透過 Google Drive 產生超短分享連結（旅伴免登入即可檢視）">
-              🔗 分享短連結
-            </button>
-            <button onclick="exportItineraryJSON()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700" title="匯出行程 JSON">
-              匯出
-            </button>
-            <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer" title="匯入行程 JSON">
-              匯入
-              <input type="file" accept=".json" class="hidden" onchange="importItineraryJSON(event)" />
+            <button onclick="shareCurrentItinerary()" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800">🔗 分享短連結</button>
+            <button onclick="exportItineraryJSON()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">匯出</button>
+            <label class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer">
+              匯入<input type="file" accept=".json" class="hidden" onchange="importItineraryJSON(event)" />
             </label>
           </div>
         </div>
       </div>
 
-      <!-- 天數篩選膠囊 -->
       <div id="dayFilterBar" class="flex gap-2 overflow-x-auto pb-1"></div>
-
-      <!-- 地圖容器 -->
-      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80">
-        <div id="map"></div>
-      </div>
-
-      <!-- 行程列表（C. 含單筆編輯、刪除、上下調整順序） -->
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80"><div id="map"></div></div>
       <div id="itineraryList" class="space-y-2.5"></div>
     </section>
 
-    <!-- 分頁 2：菜單點餐 -->
     <section id="tab-menu" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 text-center">
         <div class="flex items-center justify-center gap-1.5 text-xs text-teal-800 font-bold">
-          <span>專案菜單：</span>
-          <span id="menuProjectBadge" class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200"></span>
+          <span>專案菜單：</span><span id="menuProjectBadge" class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200"></span>
         </div>
         <h2 class="text-sm font-bold text-slate-900">外文菜單即時翻譯 & 點餐卡</h2>
-        <p class="text-xs text-slate-500">支援單張／多張相簿選照與拍照，新匯入會合併保留已點餐點</p>
-
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <label class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
-            <span>📷</span> 相機拍照
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMenuImage(event)" />
+          <label class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer">
+            📷 相機拍照<input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMenuImage(event)" />
           </label>
-          <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
-            <span>🖼️</span> 選照（可多選）
-            <input type="file" accept="image/*" multiple class="hidden" onchange="handleMenuImage(event)" />
+          <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer">
+            🖼️ 選照（可多選）<input type="file" accept="image/*" multiple class="hidden" onchange="handleMenuImage(event)" />
           </label>
         </div>
-
-        <button onclick="loadSampleMenu()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
-          ✨ 載入西班牙 Tapas 範例菜單（保留已點餐點）
-        </button>
+        <button onclick="loadSampleMenu()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">✨ 載入西班牙 Tapas 範例菜單</button>
       </div>
-
-      <!-- 菜單控制列 -->
       <div id="menuHeaderBar" class="hidden flex items-center justify-between px-1">
-        <div class="text-xs text-slate-600">
-          辨識語言：<span id="menuLangBadge" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold">外文</span>
-        </div>
+        <div class="text-xs text-slate-600">辨識語言：<span id="menuLangBadge" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold">外文</span></div>
         <div class="flex items-center gap-3">
           <button onclick="resetMenuCounts()" class="text-xs text-slate-600 hover:text-slate-900 underline">重置已點數量</button>
           <button onclick="clearAllMenu()" class="text-xs text-rose-600 hover:text-rose-800 underline">清空菜單</button>
         </div>
       </div>
-
-      <!-- 菜色清單 -->
       <div id="menuList" class="space-y-3"></div>
-
-      <!-- 底部點餐卡浮動條 -->
       <div id="orderCardBar" class="hidden fixed bottom-20 left-4 right-4 max-w-lg mx-auto z-20">
         <button onclick="openOrderCardModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg flex items-center justify-between">
           <span class="text-sm">📋 出示給店員看的點餐卡</span>
@@ -272,38 +207,26 @@
       </div>
     </section>
 
-    <!-- 分頁 3：故宮策展級深度導覽 -->
     <section id="tab-guide" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 text-center">
         <h2 class="text-sm font-bold text-slate-900">策展級文物與建築深度導覽</h2>
-        <p class="text-xs text-slate-500">以博物館研究員視角解析年代脈絡、工藝技法與文獻考據</p>
-
         <label class="inline-flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input id="useGpsCheckbox" type="checkbox" checked class="rounded text-teal-700 focus:ring-teal-600" />
-          <span>附帶目前 GPS 座標輔助定位館藏或建築</span>
+          <span>附帶目前 GPS 座標輔助定位</span>
         </label>
-
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <label class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
-            <span>📷</span> 拍攝展品／建築
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleGuideImage(event)" />
+          <label class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer">
+            📷 拍攝展品／建築<input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleGuideImage(event)" />
           </label>
-          <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
-            <span>🖼️</span> 從相簿選照
-            <input type="file" accept="image/*" class="hidden" onchange="handleGuideImage(event)" />
+          <label class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm cursor-pointer">
+            🖼️ 從相簿選照<input type="file" accept="image/*" class="hidden" onchange="handleGuideImage(event)" />
           </label>
         </div>
-
-        <!-- 語音聲線與語速自訂列 -->
         <div class="pt-2 border-t border-slate-100 text-left space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label for="voiceSelect" class="text-[11px] font-bold text-slate-600 shrink-0">🎙️ 導覽員聲音</label>
-            <select id="voiceSelect" onchange="saveVoicePref()" class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="">載入系統語音中...</option>
-            </select>
-            <button onclick="previewSelectedVoice()" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">
-              試聽
-            </button>
+            <select id="voiceSelect" onchange="saveVoicePref()" class="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700"></select>
+            <button onclick="previewSelectedVoice()" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-700">試聽</button>
           </div>
           <div class="flex items-center justify-between gap-3">
             <span class="text-[11px] font-bold text-slate-600 shrink-0">⏩ 語速：<span id="rateValueLabel">1.0x</span></span>
@@ -312,30 +235,21 @@
         </div>
       </div>
 
-      <!-- 博物館策展銘牌與解說卡片 -->
       <div id="guideResultBox" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <img id="guidePreviewImg" class="w-full h-52 object-cover rounded-xl hidden" alt="展品或建築預覽" />
-
+        <img id="guidePreviewImg" class="w-full h-52 object-cover rounded-xl hidden" alt="展品預覽" />
         <div class="border-l-4 border-teal-700 pl-3.5 py-0.5 space-y-1">
           <p id="guideMetaTag" class="text-[11px] font-bold tracking-wide text-teal-800 uppercase"></p>
           <h3 id="guideTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h3>
           <p id="guideCreatorEra" class="text-xs font-medium text-slate-500"></p>
         </div>
-
         <div class="flex items-center gap-2">
-          <button onclick="speakGuideText()" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs">
-            <span>🔊</span> 播放策展語音導覽
-          </button>
-          <button onclick="stopGuideSpeech()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
-            ⏹ 停止
-          </button>
+          <button onclick="speakGuideText()" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">🔊 播放策展語音導覽</button>
+          <button onclick="stopGuideSpeech()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">⏹ 停止</button>
         </div>
-
         <div id="guideStructuredSections" class="space-y-3.5 text-sm text-slate-700 leading-relaxed"></div>
       </div>
     </section>
 
-    <!-- 分頁 4：即期匯率換算 -->
     <section id="tab-fx" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex items-center justify-between">
@@ -343,252 +257,145 @@
             <h2 class="text-sm font-bold text-slate-900">即期匯率即時換算</h2>
             <p id="fxUpdatedText" class="text-[11px] text-slate-500 mt-0.5">載入即期匯率中...</p>
           </div>
-          <button onclick="fetchLatestRates(true)" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition">
-            🔄 更新匯率
-          </button>
+          <button onclick="fetchLatestRates(true)" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold">🔄 更新匯率</button>
         </div>
-
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-slate-600">持有／標價金額</label>
           <div class="flex gap-2">
-            <input id="fxAmountInput" type="number" inputmode="decimal" value="100" min="0" step="any" oninput="calculateFx()" placeholder="輸入金額" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-            <select id="fxFromSelect" onchange="calculateFx()" class="w-36 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+            <input id="fxAmountInput" type="number" inputmode="decimal" value="100" min="0" step="any" oninput="calculateFx()" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-3 text-lg font-extrabold text-slate-900" />
+            <select id="fxFromSelect" onchange="calculateFx()" class="w-36 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-3 text-xs font-bold text-slate-800"></select>
           </div>
         </div>
-
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" onclick="setFxQuickAmount(10)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10</button>
-          <button type="button" onclick="setFxQuickAmount(50)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">50</button>
-          <button type="button" onclick="setFxQuickAmount(100)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">100</button>
-          <button type="button" onclick="setFxQuickAmount(500)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">500</button>
-          <button type="button" onclick="setFxQuickAmount(1000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">1,000</button>
-          <button type="button" onclick="setFxQuickAmount(10000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10,000</button>
-        </div>
-
         <div class="flex justify-center">
-          <button type="button" onclick="swapFxCurrencies()" class="px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-bold text-teal-800 flex items-center gap-1.5 shadow-2xs transition">
-            <span>⇅</span> 互換幣別
-          </button>
+          <button type="button" onclick="swapFxCurrencies()" class="px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-teal-800">⇅ 互換幣別</button>
         </div>
-
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-slate-600">換算為指定貨幣</label>
-          <select id="fxToSelect" onchange="calculateFx()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+          <select id="fxToSelect" onchange="calculateFx()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-800"></select>
         </div>
-
         <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5">
-          <p id="fxRateInfo" class="text-xs text-teal-400 font-semibold">1 EUR ≈ 34.85 TWD</p>
+          <p id="fxRateInfo" class="text-xs text-teal-400 font-semibold"></p>
           <div class="flex items-baseline justify-between gap-2">
             <span id="fxResultValue" class="text-3xl font-black tracking-tight text-white">0.00</span>
             <span id="fxResultCode" class="text-sm font-extrabold text-teal-400">TWD</span>
           </div>
-          <p id="fxInverseInfo" class="text-[11px] text-slate-400">1 TWD ≈ 0.0287 EUR</p>
+          <p id="fxInverseInfo" class="text-[11px] text-slate-400"></p>
         </div>
       </div>
-
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
         <h3 class="text-xs font-extrabold text-slate-700">8 種指定貨幣同步對照</h3>
         <div id="fxAllRatesGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- 底部固定導覽列（4 分頁） -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 flex justify-around items-center">
-    <button onclick="switchTab('map')" id="nav-map" class="tab-active flex flex-col items-center gap-1 text-[11px] text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-      </svg>
-      <span>行程地圖</span>
-    </button>
-    <button onclick="switchTab('menu')" id="nav-menu" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-      </svg>
-      <span>菜單點餐</span>
-    </button>
-    <button onclick="switchTab('guide')" id="nav-guide" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-      <span>深度導覽</span>
-    </button>
-    <button onclick="switchTab('fx')" id="nav-fx" class="flex flex-col items-center gap-1 text-[11px] text-slate-500">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span>匯率換算</span>
-    </button>
+    <button onclick="switchTab('map')" id="nav-map" class="tab-active flex flex-col items-center gap-1 text-[11px] text-slate-500"><span>🗺️</span><span>行程地圖</span></button>
+    <button onclick="switchTab('menu')" id="nav-menu" class="flex flex-col items-center gap-1 text-[11px] text-slate-500"><span>🍽️</span><span>菜單點餐</span></button>
+    <button onclick="switchTab('guide')" id="nav-guide" class="flex flex-col items-center gap-1 text-[11px] text-slate-500"><span>🏛️</span><span>深度導覽</span></button>
+    <button onclick="switchTab('fx')" id="nav-fx" class="flex flex-col items-center gap-1 text-[11px] text-slate-500"><span>💱</span><span>匯率換算</span></button>
   </nav>
 
-  <!-- 新增旅遊專案彈窗 -->
   <div id="newProjectModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">🧳 新增旅遊專案</h3>
-        <button onclick="closeNewProjectModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        <button onclick="closeNewProjectModal()" class="text-slate-400 font-bold text-lg">✕</button>
       </div>
-      <div class="space-y-1">
-        <label class="text-xs font-bold text-slate-700">專案名稱</label>
-        <input id="newProjectNameInput" type="text" placeholder="例如：2027 東京賞櫻、安達盧西亞自駕" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-      </div>
+      <input id="newProjectNameInput" type="text" placeholder="例如：2027 東京賞櫻" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
       <div class="flex gap-2 pt-1">
-        <button onclick="createNewProject()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">建立並切換</button>
+        <button onclick="createNewProject()" class="flex-1 bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm">建立並切換</button>
         <button onclick="closeNewProjectModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">取消</button>
       </div>
     </div>
   </div>
 
-  <!-- 單筆行程編輯彈窗（C. 單筆微調） -->
   <div id="editItineraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">✎ 編輯單筆行程</h3>
-        <button onclick="closeEditItineraryModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        <button onclick="closeEditItineraryModal()" class="text-slate-400 font-bold text-lg">✕</button>
       </div>
-
       <input type="hidden" id="editItemIndex" />
-
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-slate-700">天數（例如 Day 1）</label>
-          <input id="editItemDay" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-slate-700">時間（例如 10:30）</label>
-          <input id="editItemTime" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
+        <input id="editItemDay" type="text" placeholder="Day 1" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        <input id="editItemTime" type="text" placeholder="10:30" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
       </div>
-
       <div class="grid grid-cols-3 gap-2.5">
-        <div class="col-span-2 space-y-1">
-          <label class="text-xs font-bold text-slate-700">地點名稱</label>
-          <input id="editItemName" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-slate-700">分類</label>
-          <input id="editItemCategory" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
+        <input id="editItemName" type="text" placeholder="地點名稱" class="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+        <input id="editItemCategory" type="text" placeholder="分類" class="rounded-xl border border-slate-300 px-3 py-2 text-xs" />
       </div>
-
-      <div class="space-y-1">
-        <label class="text-xs font-bold text-slate-700">備註說明</label>
-        <input id="editItemNote" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-      </div>
-
+      <input id="editItemNote" type="text" placeholder="備註說明" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="space-y-1">
-          <label class="text-[11px] font-semibold text-slate-500">緯度 (Lat)</label>
-          <input id="editItemLat" type="number" step="any" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
-        <div class="space-y-1">
-          <label class="text-[11px] font-semibold text-slate-500">經度 (Lng)</label>
-          <input id="editItemLng" type="number" step="any" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
+        <input id="editItemLat" type="number" step="any" placeholder="緯度 Lat" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs" />
+        <input id="editItemLng" type="number" step="any" placeholder="經度 Lng" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs" />
       </div>
-
       <div class="flex gap-2 pt-2">
-        <button onclick="saveEditedItineraryItem()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">儲存變更</button>
+        <button onclick="saveEditedItineraryItem()" class="flex-1 bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm">儲存變更</button>
         <button onclick="closeEditItineraryModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">取消</button>
       </div>
     </div>
   </div>
 
-  <!-- Google Drive 跨裝置同步彈窗 -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">☁️ Google 帳號跨裝置同步</h3>
-        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        <button onclick="closeSyncModal()" class="text-slate-400 font-bold text-lg">✕</button>
       </div>
-
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1">
         <p class="font-bold text-slate-800">同步狀態：<span id="syncAccountStatus" class="text-teal-700">尚未登入</span></p>
-        <p id="syncLastTimeText" class="text-[11px] text-slate-500">同步至 Google Drive 隱藏資料夾（appDataFolder），包含所有旅遊專案與菜單資料。</p>
+        <p id="syncLastTimeText" class="text-[11px] text-slate-500">同步至 Google Drive 隱藏資料夾（appDataFolder）。</p>
       </div>
-
       <div class="grid grid-cols-1 gap-2">
-        <button onclick="signInGoogleDrive()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs">
-          🔐 使用 Google 帳號登入並授權同步
-        </button>
+        <button onclick="signInGoogleDrive()" class="w-full bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs">🔐 使用 Google 帳號登入並授權同步</button>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="pushToGoogleDrive()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
-            ⬆️ 上傳至雲端
-          </button>
-          <button onclick="pullFromGoogleDrive()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
-            ⬇️ 從雲端下載
-          </button>
+          <button onclick="pushToGoogleDrive()" class="bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs">⬆️ 上傳至雲端</button>
+          <button onclick="pullFromGoogleDrive()" class="bg-amber-600 text-white font-bold py-2.5 px-3 rounded-xl text-xs">⬇️ 從雲端下載</button>
         </div>
-        <button onclick="signOutGoogleDrive()" class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50">
-          登出此裝置的 Google 授權
-        </button>
+        <button onclick="signOutGoogleDrive()" class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs">登出此裝置的 Google 授權</button>
       </div>
-
-      <p class="text-[11px] text-slate-400 leading-relaxed">
-        * 「🔗 分享短連結」會為單一專案在雲端建立公開唯讀檔，旅伴打開短網址即可檢視（免登入）。
-      </p>
     </div>
   </div>
 
-  <!-- API Key 設定與新手引導彈窗 -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">🔑 設定個人 Gemini API Key</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+        <button onclick="closeSettingsModal()" class="text-slate-400 font-bold text-lg">✕</button>
       </div>
-
-      <div class="bg-teal-50 border border-teal-100 rounded-2xl p-3 text-xs text-teal-900 space-y-1.5">
-        <p class="font-bold">免費申請 3 步驟（不用綁信用卡）：</p>
-        <p>1. 前往 <a href="https://aistudio.google.com/apikey" target="_blank" class="underline font-bold text-teal-700">Google AI Studio 申請頁面 ↗</a></p>
-        <p>2. 點擊「Create API key」建立一組免費金鑰</p>
-        <p>3. 複製金鑰並貼在下方欄位儲存即可使用（預設使用 <b>gemini-3.5-flash-lite</b>）</p>
-      </div>
-
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-slate-700">Gemini API Key</label>
-        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        <p class="text-[11px] text-slate-500">🔒 金鑰僅儲存在您手機瀏覽器本機（localStorage），不會上傳至任何第三方伺服器。</p>
-      </div>
-
+      <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
       <div class="flex gap-2 pt-1">
-        <button onclick="saveApiKey()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">儲存設定</button>
+        <button onclick="saveApiKey()" class="flex-1 bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm">儲存設定</button>
         <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">稍後再說</button>
       </div>
     </div>
   </div>
 
-  <!-- 全螢幕點餐卡彈窗（給店員看） -->
   <div id="orderCardModal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-6 overflow-y-auto">
     <div class="space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
-          <p class="text-xs text-teal-400 font-bold uppercase tracking-wider">Order Card</p>
-          <h2 id="orderGreeting" class="text-xl font-extrabold mt-0.5">Hello! We would like to order:</h2>
+          <p class="text-xs text-teal-400 font-bold uppercase">Order Card</p>
+          <h2 id="orderGreeting" class="text-xl font-extrabold mt-0.5"></h2>
         </div>
-        <button onclick="closeOrderCardModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">關閉 ✕</button>
+        <button onclick="closeOrderCardModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-sm font-bold">關閉 ✕</button>
       </div>
       <div id="orderCardItems" class="space-y-4 pt-2"></div>
     </div>
-    <div class="pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
-      直接將此畫面遞給店員即可 • 支援離線顯示
-    </div>
   </div>
 
-  <!-- Loading 遮罩 -->
   <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center">
     <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center gap-3">
       <div class="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin"></div>
       <p id="loadingText" class="text-xs font-bold text-slate-700">AI 正在處理中...</p>
     </div>
   </div>
-
   <script>
     const MODEL_NAME = 'gemini-3.5-flash-lite';
     const GOOGLE_CLIENT_ID = '349040368447-p70joscdgj6eu9ia4jmvh4t87mu831cr.apps.googleusercontent.com';
-    // 同時包含 appDataFolder（個人同步）與 drive.file（建立可分享給旅伴的公開唯讀短連結檔案）
+    // 選填：若已在 Google Cloud Console 啟用 Google Drive API 並建立限制網域的唯讀 API Key，填入此處即可使用 60 字 ?shareDrive= 短網址；留空則自動改用免伺服器 Gzip 壓縮短網址
+    const PUBLIC_DRIVE_API_KEY = '';
     const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
     const DRIVE_SYNC_FILENAME = 'travel_companion_sync.json';
 
@@ -603,9 +410,8 @@
     let googleTokenExpiry = 0;
     let tokenClient = null;
 
-    // 多趟旅遊專案狀態（相容舊版單一 travel_itinerary / travel_menu）
     let projectsStore = loadInitialProjectsStore();
-    let sharedPreviewProject = null; // 若從 ?shareDrive=... 開啟，暫存唯讀預覽專案
+    let sharedPreviewProject = null;
 
     function createDefaultMenu() {
       return { language: '西班牙文', greeting: '¡Hola! Nos gustaría pedir:', items: [] };
@@ -701,13 +507,13 @@
       initGoogleTokenClient();
       updateGoogleSyncUI();
 
-      const hasSharedLink = await checkSharedDriveQueryParam();
+      const hasSharedLink = await checkIncomingShareLink();
       if (!localStorage.getItem('gemini_api_key') && !hasSharedLink) {
         openSettingsModal();
       }
     });
 
-    // ================= Google Auth Platform 風格左側抽屜 =================
+    // ================= 左側抽屜選單 =================
     function openSideDrawer() {
       renderProjectSelectors();
       updateDrawerBadges();
@@ -865,7 +671,83 @@
       renderMenu();
     }
 
-    // ================= 方案 2：Google Drive 公開唯讀超短分享連結 =================
+    // ================= 雙軌分享機制（Google Drive API v3 CORS 端點 + 瀏覽器原生 Gzip 短連結） =================
+    function uint8ToBase64Url(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToUint8(encoded) {
+      let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) base64 += '=';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function compressJsonToGzipBase64Url(obj) {
+      const compact = {
+        n: obj.name,
+        i: (obj.itinerary || []).map(it => [
+          it.day || 'Day 1',
+          it.time || '',
+          it.name || '',
+          it.category || '',
+          it.note || '',
+          typeof it.lat === 'number' ? Number(it.lat.toFixed(5)) : null,
+          typeof it.lng === 'number' ? Number(it.lng.toFixed(5)) : null
+        ])
+      };
+      const rawBytes = new TextEncoder().encode(JSON.stringify(compact));
+      if ('CompressionStream' in window) {
+        const cs = new CompressionStream('gzip');
+        const writer = cs.writable.getWriter();
+        writer.write(rawBytes);
+        writer.close();
+        const compressedBuf = await new Response(cs.readable).arrayBuffer();
+        return 'gz_' + uint8ToBase64Url(new Uint8Array(compressedBuf));
+      }
+      return 'raw_' + uint8ToBase64Url(rawBytes);
+    }
+
+    async function decompressGzipBase64UrlToProject(encoded) {
+      let jsonBytes;
+      if (encoded.startsWith('gz_') && 'DecompressionStream' in window) {
+        const compBytes = base64UrlToUint8(encoded.slice(3));
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(compBytes);
+        writer.close();
+        const buf = await new Response(ds.readable).arrayBuffer();
+        jsonBytes = new Uint8Array(buf);
+      } else {
+        const rawPart = encoded.startsWith('raw_') ? encoded.slice(4) : encoded;
+        jsonBytes = base64UrlToUint8(rawPart);
+      }
+      const parsed = JSON.parse(new TextDecoder().decode(jsonBytes));
+      if (Array.isArray(parsed.i)) {
+        return {
+          name: parsed.n || '旅伴分享行程',
+          itinerary: parsed.i.map(row => ({
+            day: row[0] || 'Day 1',
+            time: row[1] || '',
+            name: row[2] || '',
+            category: row[3] || '景點',
+            note: row[4] || '',
+            lat: row[5],
+            lng: row[6]
+          }))
+        };
+      }
+      return parsed;
+    }
+
     async function verifyDriveFileExists(token, fileId) {
       if (!fileId) return false;
       const res = await fetch(
@@ -898,7 +780,7 @@
       }
     }
 
-    async function copyDriveShareShortLink() {
+    async function shareCurrentItinerary() {
       const proj = getActiveProject();
       const items = getCurrentItinerary();
       if (!items.length) {
@@ -906,12 +788,30 @@
         return;
       }
 
-      if (sharedPreviewProject && sharedPreviewProject.shareDriveFileId) {
-        const shortUrl = `${window.location.origin}${window.location.pathname}?shareDrive=${encodeURIComponent(sharedPreviewProject.shareDriveFileId)}`;
-        copyTextToClipboard(shortUrl, '已複製此分享行程的短連結！');
+      if (sharedPreviewProject) {
+        copyTextToClipboard(window.location.href, '已複製此分享行程的連結！');
         return;
       }
 
+      // 若未設定 PUBLIC_DRIVE_API_KEY，改用免伺服器 Gzip 壓縮短網址（旅伴開啟不會遭遇 CORS 失敗）
+      if (!PUBLIC_DRIVE_API_KEY) {
+        try {
+          const compressedToken = await compressJsonToGzipBase64Url({
+            name: proj.name,
+            itinerary: items
+          });
+          const shareUrl = `${window.location.origin}${window.location.pathname}#share=${compressedToken}`;
+          copyTextToClipboard(
+            shareUrl,
+            '已複製 Gzip 壓縮分享連結（旅伴免登入、直接點開即可載入地圖）！'
+          );
+        } catch (err) {
+          showAlert(`產生分享連結失敗：${err.message}`);
+        }
+        return;
+      }
+
+      // 已設定 PUBLIC_DRIVE_API_KEY 時，使用 Google Drive REST API v3 建立 60 字超短連結
       hideAlert();
       showLoading('正在建立雲端分享短連結...');
 
@@ -927,7 +827,6 @@
         const exists = await verifyDriveFileExists(token, fileId);
 
         if (exists) {
-          // 直接覆蓋更新同一個檔案，讓旅伴用原本的短網址就能看到最新進度
           const updateRes = await fetch(
             `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`,
             {
@@ -944,7 +843,6 @@
           }
           await ensureAnyoneReaderPermission(token, fileId);
         } else {
-          // 建立新公開唯讀 JSON 檔案
           const safeFileName = `travel_share_${proj.name.replace(/[\\/:*?"<>|]/g, '_')}.json`;
           const metadata = {
             name: safeFileName,
@@ -996,10 +894,10 @@
         navigator.clipboard.writeText(text).then(() => {
           showInfoToast(toastMsg);
         }).catch(() => {
-          window.prompt('請複製以下超短分享連結傳給旅伴：', text);
+          window.prompt('請複製以下分享連結傳給旅伴：', text);
         });
       } else {
-        window.prompt('請複製以下超短分享連結傳給旅伴：', text);
+        window.prompt('請複製以下分享連結傳給旅伴：', text);
       }
     }
 
@@ -1017,17 +915,46 @@
       }, 5500);
     }
 
-    async function fetchPublicDriveJson(fileId) {
-      // 透過公開分享下載端點讀取（旅伴端完全免登入、免 OAuth Token）
-      const publicUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
-      const res = await fetch(publicUrl);
+    async function fetchPublicDriveJsonViaApi(fileId) {
+      const readKey = PUBLIC_DRIVE_API_KEY || getApiKey();
+      if (!readKey) {
+        throw new Error('缺少 Google Drive 讀取金鑰（請在程式碼填入 PUBLIC_DRIVE_API_KEY，或改用新版 Gzip 分享連結）');
+      }
+      const apiUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${encodeURIComponent(readKey)}`;
+      const res = await fetch(apiUrl);
       if (!res.ok) {
-        throw new Error(`無法讀取分享行程 (${res.status})，請確認分享者未刪除該雲端檔案`);
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `無法讀取分享行程 (${res.status})，請確認已啟用 Google Drive API 且檔案未刪除`);
       }
       return await res.json();
     }
 
-    async function checkSharedDriveQueryParam() {
+    async function checkIncomingShareLink() {
+      // 1. 檢查 #share= (Gzip 壓縮免伺服器連結)
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#share=')) {
+        const encoded = hash.slice('#share='.length);
+        if (encoded) {
+          try {
+            const decoded = await decompressGzipBase64UrlToProject(encoded);
+            if (Array.isArray(decoded.itinerary)) {
+              activateSharedPreview({
+                id: 'shared_preview',
+                name: decoded.name || '旅伴分享行程',
+                shareDriveFileId: null,
+                itinerary: decoded.itinerary,
+                menu: createDefaultMenu()
+              }, false);
+              return true;
+            }
+          } catch (err) {
+            showAlert(`載入分享行程失敗：連結格式無效 (${err.message})`);
+            return false;
+          }
+        }
+      }
+
+      // 2. 檢查 ?shareDrive= (Google Drive API v3 短連結)
       const params = new URLSearchParams(window.location.search);
       const fileId = params.get('shareDrive');
       if (!fileId) return false;
@@ -1035,26 +962,17 @@
       hideAlert();
       showLoading('正在載入旅伴分享的行程地圖...');
       try {
-        const decoded = await fetchPublicDriveJson(fileId);
+        const decoded = await fetchPublicDriveJsonViaApi(fileId);
         if (!Array.isArray(decoded.itinerary)) {
           throw new Error('分享檔案內容格式不正確');
         }
-
-        sharedPreviewProject = {
+        activateSharedPreview({
           id: 'shared_preview',
           name: decoded.name || '旅伴分享行程',
           shareDriveFileId: fileId,
           itinerary: decoded.itinerary,
           menu: createDefaultMenu()
-        };
-        selectedDay = 'ALL';
-        document.getElementById('sharedProjectTitle').textContent = sharedPreviewProject.name;
-        document.getElementById('sharedBanner').classList.remove('hidden');
-        document.getElementById('sharedRefreshBtn').classList.remove('hidden');
-        switchTab('map');
-        renderProjectSelectors();
-        renderItinerary();
-        renderMenu();
+        }, true);
         return true;
       } catch (err) {
         showAlert(`載入分享行程失敗：${err.message}`);
@@ -1064,9 +982,21 @@
       }
     }
 
+    function activateSharedPreview(previewObj, canRefreshFromDrive) {
+      sharedPreviewProject = previewObj;
+      selectedDay = 'ALL';
+      document.getElementById('sharedProjectTitle').textContent = sharedPreviewProject.name;
+      document.getElementById('sharedBanner').classList.remove('hidden');
+      document.getElementById('sharedRefreshBtn').classList.toggle('hidden', !canRefreshFromDrive);
+      switchTab('map');
+      renderProjectSelectors();
+      renderItinerary();
+      renderMenu();
+    }
+
     async function reloadSharedDriveProject() {
       if (!sharedPreviewProject?.shareDriveFileId) return;
-      await checkSharedDriveQueryParam();
+      await checkIncomingShareLink();
       showInfoToast('已重新載入最新分享行程！');
     }
 
@@ -1185,7 +1115,7 @@
       updateOrderCardBar();
     }
 
-    // ================= Google Drive 跨裝置同步（含所有旅遊專案） =================
+    // ================= Google Drive 跨裝置同步 =================
     function initGoogleTokenClient() {
       const setup = () => {
         if (!window.google?.accounts?.oauth2) return false;
@@ -1478,7 +1408,7 @@
       });
     }
 
-    // ================= 1. 行程地圖功能（專案 + A 追加 + C 單筆微調） =================
+    // ================= 1. 行程地圖功能 =================
     function initMap() {
       mapInstance = L.map('map').setView([41.3874, 2.1686], 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1630,23 +1560,14 @@
               </a>
             </div>
 
-            <!-- C. 單筆微調控制列 -->
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
               <div class="flex items-center gap-1">
-                <button onclick="moveItineraryItem(${realIdx}, -1)" ${isFirst ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往上移">
-                  ↑
-                </button>
-                <button onclick="moveItineraryItem(${realIdx}, 1)" ${isLast ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往下移">
-                  ↓
-                </button>
+                <button onclick="moveItineraryItem(${realIdx}, -1)" ${isFirst ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往上移">↑</button>
+                <button onclick="moveItineraryItem(${realIdx}, 1)" ${isLast ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30" title="往下移">↓</button>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openEditItineraryModal(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-teal-800 font-semibold">
-                  ✎ 編輯
-                </button>
-                <button onclick="deleteItineraryItem(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-rose-600 font-semibold">
-                  🗑️ 刪除
-                </button>
+                <button onclick="openEditItineraryModal(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 text-slate-700 hover:text-teal-800 font-semibold">✎ 編輯</button>
+                <button onclick="deleteItineraryItem(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-200 text-rose-600 font-semibold">🗑️ 刪除</button>
               </div>
             </div>
           </div>
@@ -1757,7 +1678,7 @@
       event.target.value = '';
     }
 
-    // ================= 2. 菜單翻譯與點餐卡（依目前旅遊專案儲存） =================
+    // ================= 2. 菜單翻譯與點餐卡 =================
     function mergeMenuItems(existingItems, incomingItems) {
       const result = [...(existingItems || [])];
       (incomingItems || []).forEach(newItem => {
@@ -1954,7 +1875,7 @@
       document.getElementById('orderCardModal').classList.add('hidden');
     }
 
-    // ================= 3. 故宮策展級深度導覽 + 自選語音 =================
+    // ================= 3. 故宮策展級深度導覽 =================
     function initVoiceSelector() {
       if (!('speechSynthesis' in window)) {
         document.getElementById('voiceSelect').innerHTML = '<option value="">此瀏覽器不支援語音</option>';
@@ -2117,7 +2038,7 @@
       speakTextWithPref(currentGuideSpeechText);
     }
 
-    // ================= 4. 即期匯率換算（8 種指定貨幣） =================
+    // ================= 4. 即期匯率換算 =================
     const SUPPORTED_CURRENCIES = [
       { code: 'TWD', name: '台幣', flag: '🇹🇼', decimals: 0 },
       { code: 'JPY', name: '日幣', flag: '🇯🇵', decimals: 0 },
@@ -2197,11 +2118,6 @@
           showAlert(`無法更新即期匯率（目前使用本機快取匯率）：${err.message}`);
         }
       }
-    }
-
-    function setFxQuickAmount(val) {
-      document.getElementById('fxAmountInput').value = val;
-      calculateFx();
     }
 
     function swapFxCurrencies() {
