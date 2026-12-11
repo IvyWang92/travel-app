@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
@@ -34,22 +35,28 @@
 <body class="pb-24 text-slate-800">
 
   <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
-      <div>
-        <h1 class="text-base font-bold leading-tight text-slate-900">旅伴小助手</h1>
-        <p id="statusSubtitle" class="text-xs text-teal-700 font-medium">● 離線快取已啟用</p>
+      <div class="min-w-0">
+        <h1 class="text-base font-bold leading-tight text-slate-900 truncate">旅伴小助手</h1>
+        <p id="statusSubtitle" class="text-xs text-teal-700 font-medium truncate">● 離線快取已啟用</p>
       </div>
     </div>
-    <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-      <span>⚙️</span>
-      <span id="apiKeyBadge">設定 API</span>
-    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openSyncModal()" id="googleSyncBtn" class="px-2.5 py-1.5 rounded-full border border-teal-200 bg-teal-50 hover:bg-teal-100 text-xs font-semibold text-teal-800 flex items-center gap-1">
+        <span>☁️</span>
+        <span id="googleSyncBadge">雲端同步</span>
+      </button>
+      <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1">
+        <span>⚙️</span>
+        <span id="apiKeyBadge">API</span>
+      </button>
+    </div>
   </header>
 
   <!-- 錯誤／狀態提示條 -->
@@ -186,14 +193,12 @@
       <div id="guideResultBox" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
         <img id="guidePreviewImg" class="w-full h-52 object-cover rounded-xl hidden" alt="展品或建築預覽" />
 
-        <!-- 博物館展品銘牌（Placard） -->
         <div class="border-l-4 border-teal-700 pl-3.5 py-0.5 space-y-1">
           <p id="guideMetaTag" class="text-[11px] font-bold tracking-wide text-teal-800 uppercase"></p>
           <h3 id="guideTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h3>
           <p id="guideCreatorEra" class="text-xs font-medium text-slate-500"></p>
         </div>
 
-        <!-- 語音控制列 -->
         <div class="flex items-center gap-2">
           <button onclick="speakGuideText()" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs">
             <span>🔊</span> 播放策展語音導覽
@@ -203,7 +208,6 @@
           </button>
         </div>
 
-        <!-- 結構化專業導覽內容 -->
         <div id="guideStructuredSections" class="space-y-3.5 text-sm text-slate-700 leading-relaxed"></div>
       </div>
     </section>
@@ -221,7 +225,6 @@
           </button>
         </div>
 
-        <!-- 來源金額與貨幣 -->
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-slate-600">持有／標價金額</label>
           <div class="flex gap-2">
@@ -230,7 +233,6 @@
           </div>
         </div>
 
-        <!-- 快捷金額按鈕 -->
         <div class="flex gap-1.5 overflow-x-auto pb-0.5">
           <button type="button" onclick="setFxQuickAmount(10)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10</button>
           <button type="button" onclick="setFxQuickAmount(50)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">50</button>
@@ -240,20 +242,17 @@
           <button type="button" onclick="setFxQuickAmount(10000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">10,000</button>
         </div>
 
-        <!-- 雙向互換按鈕 -->
         <div class="flex justify-center">
           <button type="button" onclick="swapFxCurrencies()" class="px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-bold text-teal-800 flex items-center gap-1.5 shadow-2xs transition">
             <span>⇅</span> 互換幣別
           </button>
         </div>
 
-        <!-- 目標貨幣 -->
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-slate-600">換算為指定貨幣</label>
           <select id="fxToSelect" onchange="calculateFx()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
         </div>
 
-        <!-- 換算結果大卡片 -->
         <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5">
           <p id="fxRateInfo" class="text-xs text-teal-400 font-semibold">1 EUR ≈ 34.85 TWD</p>
           <div class="flex items-baseline justify-between gap-2">
@@ -264,7 +263,6 @@
         </div>
       </div>
 
-      <!-- 8 種常用貨幣一覽表（以目前輸入金額同步換算） -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
         <h3 class="text-xs font-extrabold text-slate-700">8 種指定貨幣同步對照</h3>
         <div id="fxAllRatesGrid" class="grid grid-cols-2 gap-2"></div>
@@ -301,6 +299,42 @@
       <span>匯率換算</span>
     </button>
   </nav>
+
+  <!-- Google Drive 跨裝置同步彈窗 -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">☁️ Google 帳號跨裝置同步</h3>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1">
+        <p class="font-bold text-slate-800">同步狀態：<span id="syncAccountStatus" class="text-teal-700">尚未登入</span></p>
+        <p id="syncLastTimeText" class="text-[11px] text-slate-500">同步至 Google Drive 隱藏資料夾（appDataFolder），不會在雲端硬碟主畫面建立雜亂檔案。</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="signInGoogleDrive()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs">
+          🔐 使用 Google 帳號登入並授權同步
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="pushToGoogleDrive()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+            ⬆️ 上傳至雲端
+          </button>
+          <button onclick="pullFromGoogleDrive()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+            ⬇️ 從雲端下載
+          </button>
+        </div>
+        <button onclick="signOutGoogleDrive()" class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50">
+          登出此裝置的 Google 授權
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        * 同步項目包含：行程地圖資料、翻譯菜單與點餐數量、自選幣別偏好。Gemini API Key 仍僅存於各裝置本機。
+      </p>
+    </div>
+  </div>
 
   <!-- API Key 設定與新手引導彈窗 -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -357,6 +391,10 @@
 
   <script>
     const MODEL_NAME = 'gemini-3.5-flash-lite';
+    const GOOGLE_CLIENT_ID = '349040368447-p70joscdgj6eu9ia4jmvh4t87mu831cr.apps.googleusercontent.com';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+    const DRIVE_SYNC_FILENAME = 'travel_companion_sync.json';
+
     let mapInstance = null;
     let mapMarkers = [];
     let mapPolyline = null;
@@ -364,10 +402,13 @@
     let availableVoices = [];
     let currentGuideSpeechText = '';
 
+    let googleAccessToken = null;
+    let googleTokenExpiry = 0;
+    let tokenClient = null;
+
     let itineraryData = JSON.parse(localStorage.getItem('travel_itinerary') || '[]');
     let menuData = JSON.parse(localStorage.getItem('travel_menu') || '{"language":"西班牙文","greeting":"¡Hola! Nos gustaría pedir:","items":[]}');
 
-    // 初始化
     window.addEventListener('DOMContentLoaded', () => {
       updateApiKeyStatus();
       initMap();
@@ -375,6 +416,8 @@
       renderMenu();
       initVoiceSelector();
       initFxConverter();
+      initGoogleTokenClient();
+      updateGoogleSyncUI();
 
       if (!localStorage.getItem('gemini_api_key')) {
         openSettingsModal();
@@ -390,7 +433,7 @@
       const badge = document.getElementById('apiKeyBadge');
       const sub = document.getElementById('statusSubtitle');
       if (key) {
-        badge.textContent = 'API 已設定';
+        badge.textContent = 'API 就緒';
         sub.textContent = '● AI 就緒，離線快取啟用';
       } else {
         badge.textContent = '設定 API';
@@ -416,6 +459,15 @@
       }
       updateApiKeyStatus();
       closeSettingsModal();
+    }
+
+    function openSyncModal() {
+      updateGoogleSyncUI();
+      document.getElementById('syncModal').classList.remove('hidden');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.add('hidden');
     }
 
     function showAlert(msg) {
@@ -447,6 +499,215 @@
       updateOrderCardBar();
     }
 
+    // ================= Google Drive 跨裝置同步 =================
+    function initGoogleTokenClient() {
+      const setup = () => {
+        if (!window.google?.accounts?.oauth2) return false;
+        tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showAlert(`Google 登入失敗：${tokenResponse.error}`);
+              return;
+            }
+            googleAccessToken = tokenResponse.access_token;
+            googleTokenExpiry = Date.now() + ((tokenResponse.expires_in || 3600) - 60) * 1000;
+            updateGoogleSyncUI();
+            // 登入成功後自動嘗試從雲端拉取最新資料
+            await pullFromGoogleDrive(true);
+          }
+        });
+        return true;
+      };
+
+      if (!setup()) {
+        const timer = setInterval(() => {
+          if (setup()) clearInterval(timer);
+        }, 400);
+        setTimeout(() => clearInterval(timer), 8000);
+      }
+    }
+
+    function updateGoogleSyncUI() {
+      const isAuthed = Boolean(googleAccessToken && Date.now() < googleTokenExpiry);
+      const badge = document.getElementById('googleSyncBadge');
+      const statusEl = document.getElementById('syncAccountStatus');
+      const lastSync = localStorage.getItem('gdrive_last_sync');
+
+      if (badge) {
+        badge.textContent = isAuthed ? '已連線' : '雲端同步';
+      }
+      if (statusEl) {
+        statusEl.textContent = isAuthed ? '已授權 Google Drive 同步' : '尚未登入';
+      }
+      if (lastSync && document.getElementById('syncLastTimeText')) {
+        document.getElementById('syncLastTimeText').textContent = `最近同步時間：${lastSync}`;
+      }
+    }
+
+    function ensureGoogleToken() {
+      return new Promise((resolve, reject) => {
+        if (googleAccessToken && Date.now() < googleTokenExpiry) {
+          return resolve(googleAccessToken);
+        }
+        if (!tokenClient) {
+          return reject(new Error('Google 登入元件尚未載入完成，請稍後再試'));
+        }
+        tokenClient.callback = (tokenResponse) => {
+          if (tokenResponse.error) {
+            reject(new Error(tokenResponse.error));
+            return;
+          }
+          googleAccessToken = tokenResponse.access_token;
+          googleTokenExpiry = Date.now() + ((tokenResponse.expires_in || 3600) - 60) * 1000;
+          updateGoogleSyncUI();
+          resolve(googleAccessToken);
+        };
+        tokenClient.requestAccessToken({ prompt: googleAccessToken ? '' : 'consent' });
+      });
+    }
+
+    async function findDriveSyncFileId(token) {
+      const q = encodeURIComponent(`name = '${DRIVE_SYNC_FILENAME}' and trashed = false`);
+      const res = await fetch(
+        `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Drive 查詢失敗 (${res.status})`);
+      }
+      const data = await res.json();
+      return data.files?.[0]?.id || null;
+    }
+
+    function buildSyncPayload() {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        itineraryData,
+        menuData,
+        fxFrom: localStorage.getItem('fx_from_curr') || 'EUR',
+        fxTo: localStorage.getItem('fx_to_curr') || 'TWD'
+      };
+    }
+
+    async function pushToGoogleDrive() {
+      hideAlert();
+      showLoading('正在上傳資料至 Google Drive...');
+      try {
+        const token = await ensureGoogleToken();
+        const fileId = await findDriveSyncFileId(token);
+        const payloadJson = JSON.stringify(buildSyncPayload(), null, 2);
+
+        if (fileId) {
+          const res = await fetch(
+            `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
+            {
+              method: 'PATCH',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: payloadJson
+            }
+          );
+          if (!res.ok) throw new Error(`更新雲端檔案失敗 (${res.status})`);
+        } else {
+          const metadata = {
+            name: DRIVE_SYNC_FILENAME,
+            parents: ['appDataFolder']
+          };
+          const boundary = '-------314159265358979323846';
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${payloadJson}\r\n` +
+            `--${boundary}--`;
+
+          const res = await fetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': `multipart/related; boundary=${boundary}`
+              },
+              body
+            }
+          );
+          if (!res.ok) throw new Error(`建立雲端同步檔失敗 (${res.status})`);
+        }
+
+        const nowStr = new Date().toLocaleString('zh-TW');
+        localStorage.setItem('gdrive_last_sync', nowStr);
+        updateGoogleSyncUI();
+      } catch (err) {
+        showAlert(`雲端上傳失敗：${err.message}`);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function pullFromGoogleDrive(silentIfEmpty = false) {
+      hideAlert();
+      showLoading('正在從 Google Drive 下載同步資料...');
+      try {
+        const token = await ensureGoogleToken();
+        const fileId = await findDriveSyncFileId(token);
+        if (!fileId) {
+          if (!silentIfEmpty) showAlert('雲端尚無同步檔，請先按「上傳至雲端」');
+          return;
+        }
+
+        const res = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!res.ok) throw new Error(`下載雲端資料失敗 (${res.status})`);
+
+        const cloud = await res.json();
+        if (Array.isArray(cloud.itineraryData)) {
+          itineraryData = cloud.itineraryData;
+          localStorage.setItem('travel_itinerary', JSON.stringify(itineraryData));
+          selectedDay = 'ALL';
+          renderItinerary();
+        }
+        if (cloud.menuData && Array.isArray(cloud.menuData.items)) {
+          menuData = cloud.menuData;
+          localStorage.setItem('travel_menu', JSON.stringify(menuData));
+          renderMenu();
+        }
+        if (cloud.fxFrom) localStorage.setItem('fx_from_curr', cloud.fxFrom);
+        if (cloud.fxTo) localStorage.setItem('fx_to_curr', cloud.fxTo);
+        if (cloud.fxFrom || cloud.fxTo) {
+          initFxConverter();
+        }
+
+        const nowStr = new Date().toLocaleString('zh-TW');
+        localStorage.setItem('gdrive_last_sync', nowStr);
+        updateGoogleSyncUI();
+      } catch (err) {
+        showAlert(`雲端下載失敗：${err.message}`);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function signInGoogleDrive() {
+      ensureGoogleToken().catch(err => showAlert(`Google 登入失敗：${err.message}`));
+    }
+
+    function signOutGoogleDrive() {
+      if (googleAccessToken && window.google?.accounts?.oauth2) {
+        window.google.accounts.oauth2.revoke(googleAccessToken, () => {});
+      }
+      googleAccessToken = null;
+      googleTokenExpiry = 0;
+      updateGoogleSyncUI();
+    }
+
+    // ================= Gemini API =================
     async function callGeminiAPI(parts) {
       const apiKey = getApiKey();
       if (!apiKey) {
@@ -1028,7 +1289,6 @@
       { code: 'SGD', name: '新幣', flag: '🇸🇬', decimals: 2 }
     ];
 
-    // 內建備援匯率（基準 USD = 1），首次無網路時亦可使用
     const FALLBACK_USD_RATES = {
       USD: 1,
       TWD: 32.5,
@@ -1143,7 +1403,6 @@
       document.getElementById('fxResultCode').textContent = toCode;
       document.getElementById('fxInverseInfo').textContent = `1 ${toCode} ≈ ${inverseRate.toFixed(4)} ${fromCode}`;
 
-      // 同步渲染 8 種貨幣對照格
       const gridEl = document.getElementById('fxAllRatesGrid');
       gridEl.innerHTML = SUPPORTED_CURRENCIES.map(c => {
         const val = amount * ((rates[c.code] || 1) / fromRate);
